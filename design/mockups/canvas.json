@@ -1,0 +1,22 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-04T23:30:00Z"},
+  "title": "Bexson mockups",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 300, "w": 1200, "h": 1440, "title": "Design system"},
+    "Home-Light.dc.html": {"x": 1320, "y": 300, "w": 390, "h": 844, "title": "Home · Light"},
+    "Chat-Light.dc.html": {"x": 1790, "y": 300, "w": 390, "h": 844, "title": "Chat · Light"},
+    "ToDos-Light.dc.html": {"x": 2260, "y": 300, "w": 390, "h": 844, "title": "To-Dos · Light"},
+    "Home-Dark.dc.html": {"x": 1320, "y": 1500, "w": 390, "h": 844, "title": "Home · Dark"},
+    "Chat-Dark.dc.html": {"x": 1790, "y": 1500, "w": 390, "h": 844, "title": "Chat · Dark"},
+    "ToDos-Dark.dc.html": {"x": 2260, "y": 1500, "w": 390, "h": 844, "title": "To-Dos · Dark"}
+  },
+  "order": ["Main.dc.html", "Home-Light.dc.html", "Chat-Light.dc.html", "ToDos-Light.dc.html", "Home-Dark.dc.html", "Chat-Dark.dc.html", "ToDos-Dark.dc.html"],
+  "notes": {
+    "light": {"x": 1320, "y": 0, "text": "Light", "kind": "title1", "maxW": 1330},
+    "dark": {"x": 1320, "y": 1264, "text": "Dark", "kind": "title1", "maxW": 1330}
+  },
+  "designSystems": []
+}

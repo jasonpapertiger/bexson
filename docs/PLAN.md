@@ -180,9 +180,9 @@ ios/
 
 ## 8. Design system (to be mocked up before any app code)
 
-- **Paper and ink.** Light: warm paper backgrounds (about `#F6F1E7`), ink text (about `#1F1C18`). Dark: soft charcoal (about `#1E1D1B`), warm off-white text. Never pure white, never pure black.
-- **One accent:** a muted, earthy ink, for example oxide red or deep moss. I'll show two options in the mockups and you choose one. It's used only for the primary action and for selection.
-- **Type:** a serif for large headings and dates (a notebook feel) paired with SF Pro for UI text. Strict scale, roughly 34 / 22 / 17 / 15 / 13, all mapped to Dynamic Type styles.
+- **Paper and ink.** Light: warm grey paper (`#F3F0EA`), ink text (`#1C1B19`). Dark: soft charcoal (`#1E1D1B`), warm off-white text. Never pure white, never pure black. Tokens are in `design/tokens.json`.
+- **One accent:** Moss (`#4D6A47`) or Ink Blue (`#2F4A6B`), yet to be chosen. It's used only for the primary action, the selected tab, and actionable links.
+- **Type:** Inter only, bundled in the app (changed from serif + SF Pro after the first review). Hierarchy comes from weight and size: 34 Bold display, 52 Light numerals, 17 body, 12 Semibold caps labels over 1.5pt section rules. Every size maps to a Dynamic Type style.
 - **Grid:** 8pt spacing, a 20pt page margin, a left-aligned single column, and hairline dividers in place of cards.
 - **Motion:** 150–250 ms ease-out fades and position changes only. No springs that overshoot.
 - **Copy:** plain and specific ("Saved to the Brain: Theo's soccer is Tuesdays at 4. Undo"). No AI-sounding phrasing.

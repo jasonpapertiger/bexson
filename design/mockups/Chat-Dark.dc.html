@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chat, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.t-light{--paper:#F3F0EA;--paper-2:#EAE6DE;--ink:#1C1B19;--ink-2:#5F5A52;--rule:#DAD5CB;--moss:#4D6A47;--blue:#2F4A6B;--on-accent:#F8F6F1;--av1:#E2D8C6;--av2:#D5DCCD;--av3:#E5D3C8;--av4:#D2D7DF}
+.t-dark{--paper:#1E1D1B;--paper-2:#282725;--ink:#ECE8E0;--ink-2:#A9A39A;--rule:#3A3835;--moss:#9DBB8F;--blue:#9DB3CF;--on-accent:#1E1D1B;--av1:#4A4238;--av2:#3E4639;--av3:#4D3C35;--av4:#3B3E46}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+textarea::placeholder{color:var(--ink-2);opacity:1}
+</style>
+</helmet>
+<div class="t-dark" style="width:390px;height:844px;box-sizing:border-box;background:var(--paper);color:var(--ink);font-family:Inter,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<header style="padding:56px 20px 10px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1.5px solid var(--ink)">
+<h1 style="margin:0;font-weight:700;font-size:34px;line-height:1.05;letter-spacing:-.022em">Chat</h1>
+<div style="display:flex;gap:4px;margin-right:-8px">
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--ink);font:500 17px Inter,-apple-system,system-ui,sans-serif">Past chats</button>
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:{{accent}};font:600 17px Inter,-apple-system,system-ui,sans-serif">New</button>
+</div>
+</header>
+
+<main style="flex:1;min-height:0;padding:18px 20px 0;display:flex;flex-direction:column;gap:14px;overflow:hidden">
+<article style="display:flex;flex-direction:column;gap:4px">
+<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)">Jason</p>
+<p style="margin:0;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em">What should Theo bring to soccer on Saturday?</p>
+</article>
+
+<article style="display:flex;flex-direction:column;gap:8px">
+<p style="margin:0;font-size:17px;line-height:1.45">Shin guards, cleats, and the blue jersey. The team switched to blue in October.<sup style="color:{{accent}};font-size:11px;font-weight:700"> 1</sup> It's Sam's turn to bring orange slices for halftime.<sup style="color:{{accent}};font-size:11px;font-weight:700"> 2</sup></p>
+<p style="margin:0;font-size:17px;line-height:1.45">I don't know whether the game moved indoors. Nothing saved mentions it.</p>
+<div style="display:flex;flex-direction:column;margin-top:2px">
+<p style="margin:0 0 2px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)">Sources</p>
+<a href="#" style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px;text-decoration:none;color:var(--ink-2)"><span style="color:{{accent}};font-weight:700;width:10px">1</span>Note from Sam · Oct 14</a>
+<a href="#" style="display:flex;gap:10px;align-items:center;min-height:36px;font-size:15px;text-decoration:none;color:var(--ink-2)"><span style="color:{{accent}};font-weight:700;width:10px">2</span>Snack schedule · added by Jason · Sep 2</a>
+</div>
+</article>
+
+<article style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--rule);padding-top:14px">
+<p style="margin:0;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)">Jason</p>
+<p style="margin:0;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em">Remember that Wren's swim lessons moved to Thursdays at 5.</p>
+</article>
+
+<div role="status" style="display:flex;flex-direction:column">
+<p style="margin:0;font-size:15px;line-height:1.4"><span style="font-weight:600">Saved to the Brain.</span> Wren's swim lessons are Thursdays at 5 pm. Shared with Sam.</p>
+<div style="display:flex;gap:4px;margin-left:-8px">
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:{{accent}};font:600 15px Inter,-apple-system,system-ui,sans-serif">Undo</button>
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:{{accent}};font:600 15px Inter,-apple-system,system-ui,sans-serif">Make private</button>
+</div>
+</div>
+</main>
+
+<form style="margin:0;padding:10px 20px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:6px">
+<label for="ask-dark" class="sr">Ask a question or tell the Brain something</label>
+<textarea id="ask-dark" rows="2" placeholder="Ask a question or tell the Brain something" style="resize:none;box-sizing:border-box;width:100%;border:1px solid var(--rule);border-radius:4px;background:var(--paper-2);color:var(--ink);padding:10px 12px;font:17px/1.35 Inter,-apple-system,system-ui,sans-serif"></textarea>
+<div style="display:flex;align-items:center;gap:4px;margin-left:-8px">
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:6px;font:500 15px Inter,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg>Attach</button>
+<button type="button" style="min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:6px;font:500 15px Inter,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"></path></svg>Dictate</button>
+<span style="flex:1"></span>
+<button type="submit" style="min-height:44px;padding:0 20px;border:0;border-radius:8px;background:{{accent}};color:var(--on-accent);font:600 17px Inter,-apple-system,system-ui,sans-serif">Send</button>
+</div>
+</form>
+
+<nav aria-label="Main" style="display:flex;border-top:1px solid var(--rule);padding:6px 8px 28px">
+<a href="#" style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5h-5v5H4z"></path></svg>Home</a>
+<a href="#" aria-current="page" style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:{{accent}};font-size:12px;font-weight:600">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 5h15v10h-9l-4 3.5V15h-2z"></path></svg>Chat</a>
+<a href="#" style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l2 2 3-3M12 8h8M4 16l2 2 3-3M12 17h8"></path></svg>To-Dos</a>
+<a href="#" style="flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--ink-2);font-size:12px;font-weight:500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"></circle><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"></path><circle cx="16.5" cy="9.5" r="2.4"></circle><path d="M15.8 14.3c2.3-.2 4.1 1.3 4.7 4.7"></path></svg>Family</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"enum","options":["Moss","Ink Blue"],"default":"Moss"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return { accent: this.props.accent === 'Ink Blue' ? 'var(--blue)' : 'var(--moss)' };
+}
+}
+</script>
+</body>
+</html>
