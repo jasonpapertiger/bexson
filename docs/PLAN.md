@@ -172,7 +172,7 @@ ios/
   BexsonTests/
 ```
 
-- **Tabs:** Home · Chat · To-Dos · Family. The Brain is reachable from a "Brain" row at the top of Family and from "Tell the Brain" / "Open the Brain" on Home.
+- **Navigation:** sidebar drawer + floating Chat button (see §8). The Brain is in the sidebar and linked from Today.
 - **Actions sit at the bottom** (within thumb reach). Every action has a text label. Swipe actions always have a matching visible button.
 - **Accessibility:** Dynamic Type through XXXL (layouts reflow to a single column), VoiceOver labels on everything, 44pt minimum tap targets, Reduce Motion honored.
 
@@ -180,9 +180,11 @@ ios/
 
 ## 8. Design system (to be mocked up before any app code)
 
-- **Paper and ink.** Light: warm grey paper (`#F3F0EA`), ink text (`#1C1B19`). Dark: soft charcoal (`#1E1D1B`), warm off-white text. Never pure white, never pure black. Tokens are in `design/tokens.json`.
-- **One accent:** Moss (`#4D6A47`) or Ink Blue (`#2F4A6B`), yet to be chosen. It's used only for the primary action, the selected tab, and actionable links.
-- **Type:** Inter only, bundled in the app (changed from serif + SF Pro after the first review). Hierarchy comes from weight and size: 34 Bold display, 52 Light numerals, 17 body, 12 Semibold caps labels over 1.5pt section rules. Every size maps to a Dynamic Type style.
+- **Basis:** Jason's Quiet Light UI design system, adapted for iPhone, with Pip-inspired type hierarchy (draft 3). Tokens are in `design/tokens.json`.
+- **Color:** warm off-white (`#FAF9F7`) and near-black ink (`#191917`). Dark mode is soft charcoal (`#1C1C1A`). Black is the only button color. Yellow (`#E3C042`, highlight `#FBF1C7`) marks what's next, what's new, and what the Brain recognized. Muted text is darkened to `#6E6B64` so it passes AA.
+- **Type:** Geist for words and Geist Mono for times, tags and labels, in weights 400 and 500 only. Size signals importance: 30 greeting, 24 for the next or most urgent item, 18–20 for the rest. Every size maps to a Dynamic Type style.
+- **Navigation (replaces the tab bar):** a sidebar drawer from the left (Today, Chat, Brain, lists, family members), opened from a button at the top left. A floating **Chat** button sits at the lower right on every screen except Chat. **+** sits at the top right only where adding applies. The app opens on Today.
+- **Brain capture:** while you type, recognized people, dates and times are highlighted, and a line underneath shows what will be saved before you send.
 - **Grid:** 8pt spacing, a 20pt page margin, a left-aligned single column, and hairline dividers in place of cards.
 - **Motion:** 150–250 ms ease-out fades and position changes only. No springs that overshoot.
 - **Copy:** plain and specific ("Saved to the Brain: Theo's soccer is Tuesdays at 4. Undo"). No AI-sounding phrasing.

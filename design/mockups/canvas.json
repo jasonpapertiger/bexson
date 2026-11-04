@@ -6,17 +6,19 @@
   "pages": [],
   "boards": {
     "Main.dc.html": {"x": 0, "y": 300, "w": 1200, "h": 1440, "title": "Design system"},
-    "Home-Light.dc.html": {"x": 1320, "y": 300, "w": 390, "h": 844, "title": "Home · Light"},
-    "Chat-Light.dc.html": {"x": 1790, "y": 300, "w": 390, "h": 844, "title": "Chat · Light"},
-    "ToDos-Light.dc.html": {"x": 2260, "y": 300, "w": 390, "h": 844, "title": "To-Dos · Light"},
-    "Home-Dark.dc.html": {"x": 1320, "y": 1500, "w": 390, "h": 844, "title": "Home · Dark"},
-    "Chat-Dark.dc.html": {"x": 1790, "y": 1500, "w": 390, "h": 844, "title": "Chat · Dark"},
-    "ToDos-Dark.dc.html": {"x": 2260, "y": 1500, "w": 390, "h": 844, "title": "To-Dos · Dark"}
+    "Sidebar-Light.dc.html": {"x": 1320, "y": 300, "w": 390, "h": 844, "title": "Sidebar · Light"},
+    "Today-Light.dc.html": {"x": 1790, "y": 300, "w": 390, "h": 844, "title": "Today · Light"},
+    "Chat-Light.dc.html": {"x": 2260, "y": 300, "w": 390, "h": 844, "title": "Chat · Light"},
+    "ToDos-Light.dc.html": {"x": 2730, "y": 300, "w": 390, "h": 844, "title": "To-Dos · Light"},
+    "Sidebar-Dark.dc.html": {"x": 1320, "y": 1500, "w": 390, "h": 844, "title": "Sidebar · Dark"},
+    "Today-Dark.dc.html": {"x": 1790, "y": 1500, "w": 390, "h": 844, "title": "Today · Dark"},
+    "Chat-Dark.dc.html": {"x": 2260, "y": 1500, "w": 390, "h": 844, "title": "Chat · Dark"},
+    "ToDos-Dark.dc.html": {"x": 2730, "y": 1500, "w": 390, "h": 844, "title": "To-Dos · Dark"}
   },
-  "order": ["Main.dc.html", "Home-Light.dc.html", "Chat-Light.dc.html", "ToDos-Light.dc.html", "Home-Dark.dc.html", "Chat-Dark.dc.html", "ToDos-Dark.dc.html"],
+  "order": ["Main.dc.html", "Sidebar-Light.dc.html", "Today-Light.dc.html", "Chat-Light.dc.html", "ToDos-Light.dc.html", "Sidebar-Dark.dc.html", "Today-Dark.dc.html", "Chat-Dark.dc.html", "ToDos-Dark.dc.html"],
   "notes": {
-    "light": {"x": 1320, "y": 0, "text": "Light", "kind": "title1", "maxW": 1330},
-    "dark": {"x": 1320, "y": 1264, "text": "Dark", "kind": "title1", "maxW": 1330}
+    "light": {"x": 1320, "y": 0, "text": "Light", "kind": "title1", "maxW": 1800},
+    "dark": {"x": 1320, "y": 1264, "text": "Dark", "kind": "title1", "maxW": 1800}
   },
   "designSystems": []
 }
