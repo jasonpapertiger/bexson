@@ -126,6 +126,20 @@
       "h": 844,
       "title": "To-Dos, date sheet · Dark",
       "is_interactive": true
+    },
+    "ChatQuestions-Light.dc.html": {
+      "x": 4610,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "Bexson's questions · Light"
+    },
+    "ChatQuestions-Dark.dc.html": {
+      "x": 4610,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "Bexson's questions · Dark"
     }
   },
   "order": [
@@ -143,7 +157,9 @@
     "SidebarNew-Light.dc.html",
     "SidebarNew-Dark.dc.html",
     "ToDosWhen-Light.dc.html",
-    "ToDosWhen-Dark.dc.html"
+    "ToDosWhen-Dark.dc.html",
+    "ChatQuestions-Light.dc.html",
+    "ChatQuestions-Dark.dc.html"
   ],
   "notes": {
     "light": {
@@ -151,14 +167,14 @@
       "y": 0,
       "text": "Light",
       "kind": "title1",
-      "maxW": 3210
+      "maxW": 3680
     },
     "dark": {
       "x": 1320,
       "y": 1264,
       "text": "Dark",
       "kind": "title1",
-      "maxW": 3210
+      "maxW": 3680
     }
   },
   "designSystems": []
