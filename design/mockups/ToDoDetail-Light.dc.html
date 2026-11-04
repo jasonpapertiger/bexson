@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>To-do detail, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.t-light{--today:#E3C042;--today-bg:#FBF1C7;--today-text:#6E5300;--d-over-bg:#F8DFDD;--d-over:#A8322C;--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--group:#F2F1EC;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--hover:rgba(25,25,23,.055);--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--red:#A8322C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
+.t-dark{--today:#E3C042;--today-bg:#3A3218;--today-text:#F0D77A;--d-over-bg:#3F2220;--d-over:#F1A9A3;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--group:#242422;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--hover:rgba(237,235,230,.08);--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--red:#F1A9A3;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
+p,span,h1,h2,li{text-wrap:pretty}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
+.lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
+.field{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;font-size:16px}
+.fl{width:96px;flex-shrink:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.sep{height:1px;background:var(--line);margin-left:122px}
+</style>
+</helmet>
+<div class="t-light" style="position:relative;width:390px;height:844px;box-sizing:border-box;background:var(--bg);color:var(--ink);font-family:Geist,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<div aria-hidden="true" style="height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;box-sizing:border-box;font:600 17px -apple-system,system-ui,sans-serif">
+<span>9:41</span>
+<span style="display:flex;align-items:center;gap:6px">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1"></rect><rect x="10" y="3" width="3" height="9" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2zm0 3.7c1.4 0 2.7.5 3.6 1.4l1.3-1.3A7 7 0 0 0 8 4a7 7 0 0 0-4.9 2l1.3 1.3c.9-.9 2.2-1.4 3.6-1.4zm0 3.6c.5 0 1 .2 1.3.5L8 11.3 6.7 10c.3-.3.8-.5 1.3-.5z"></path></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"></rect><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".4"></path></svg>
+</span>
+</div>
+
+<div style="height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+<a href="ToDos-Light.dc.html" style="min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;margin-left:-8px;font-size:17px"><svg width="11" height="18" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2 2 10l8 8"></path></svg>Family</a>
+<a href="ToDos-Light.dc.html" style="min-height:40px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;background:var(--accent);color:#191917;font-size:16px;font-weight:500;box-shadow:var(--float)">Done</a>
+</div>
+
+<main style="flex:1;min-height:0;padding:10px 20px 0;display:flex;flex-direction:column;gap:16px;overflow:hidden">
+
+<div style="display:flex;align-items:flex-start;gap:6px">
+<button type="button" aria-label="Mark done" style="width:44px;height:44px;margin-left:-10px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><span style="width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ink-72);box-sizing:border-box"></span></button>
+<div style="flex:1;display:flex;flex-direction:column;gap:6px;padding-top:4px">
+<label for="title-light" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Title</label>
+<input id="title-light" value="Book Wren's checkup" style="border:0;background:transparent;padding:0;color:var(--ink);font:500 26px/1.2 Geist,-apple-system,system-ui,sans-serif;letter-spacing:-.02em;width:100%;outline:none">
+<label for="notes-light" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Notes</label>
+<textarea id="notes-light" rows="2" style="resize:none;border:0;background:transparent;padding:0;color:var(--ink-72);font:16px/1.5 Geist,-apple-system,system-ui,sans-serif;outline:none">Dr. Patel at Riverside Pediatrics. Ask about the flu shot while we're there.</textarea>
+</div>
+</div>
+
+<div style="border-radius:14px;background:var(--group);display:flex;flex-direction:column;overflow:hidden">
+<a href="#" class="field"><span class="fl">when</span><span style="flex:1;display:flex;align-items:center;gap:8px">Tue, Nov 3 <span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--d-over-bg);color:var(--d-over)">1 day late</span></span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></a>
+<div class="sep"></div>
+<a href="#" class="field"><span class="fl">remind me</span><span style="flex:1">10:00 am</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></a>
+<div class="sep"></div>
+<a href="#" class="field"><span class="fl">repeat</span><span style="flex:1;color:var(--muted)">Never</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></a>
+</div>
+
+<div style="border-radius:14px;background:var(--group);display:flex;flex-direction:column;overflow:hidden">
+<a href="#" class="field"><span class="fl">assigned to</span><span style="flex:1;display:flex;align-items:center;gap:8px"><span class="av" aria-hidden="true" style="width:24px;height:24px;background:var(--a1-bg);color:var(--a1);font-size:11px">J</span>Jason</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></a>
+<div class="sep"></div>
+<div class="field"><span class="fl">about</span><span style="flex:1;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 10px 0 4px;border-radius:999px;background:var(--surface);box-shadow:var(--pill);font-size:15px"><span class="av" aria-hidden="true" style="width:22px;height:22px;background:var(--a4-bg);color:var(--a4);font-size:10px">W</span>Wren</span>
+<button type="button" style="min-height:30px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:400 15px Geist,-apple-system,system-ui,sans-serif">+ Add</button>
+</span></div>
+<div class="sep"></div>
+<a href="#" class="field"><span class="fl">list</span><span style="flex:1;display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:18px;height:18px;border-radius:4px;background:#5CBFA6;display:inline-flex;align-items:center;justify-content:center"><svg width="8" height="8" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="rgba(0,0,0,.6)"></circle></svg></span>Family</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></a>
+</div>
+
+<p class="mono" style="margin:0 0 0 2px;font-size:12px;color:var(--muted)">added by Sam · oct 30 · shared</p>
+</main>
+
+<div style="padding:10px 20px 40px;display:flex;align-items:center;gap:10px">
+<button type="button" style="min-height:52px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--red);font:500 16px Geist,-apple-system,system-ui,sans-serif">Delete</button>
+<span style="flex:1"></span>
+<button type="button" style="min-height:52px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;gap:8px;font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2 5.8 10 11 4"></path></svg>Mark done</button>
+</div>
+<div aria-hidden="true" style="position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--ink)"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

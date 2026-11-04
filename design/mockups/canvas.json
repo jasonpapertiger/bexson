@@ -74,6 +74,22 @@
       "h": 844,
       "title": "To-Dos · Dark",
       "is_interactive": true
+    },
+    "ToDoDetail-Light.dc.html": {
+      "x": 3200,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "To-do detail · Light",
+      "is_interactive": true
+    },
+    "ToDoDetail-Dark.dc.html": {
+      "x": 3200,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "To-do detail · Dark",
+      "is_interactive": true
     }
   },
   "order": [
@@ -85,7 +101,9 @@
     "Sidebar-Dark.dc.html",
     "Today-Dark.dc.html",
     "Chat-Dark.dc.html",
-    "ToDos-Dark.dc.html"
+    "ToDos-Dark.dc.html",
+    "ToDoDetail-Light.dc.html",
+    "ToDoDetail-Dark.dc.html"
   ],
   "notes": {
     "light": {
@@ -93,14 +111,14 @@
       "y": 0,
       "text": "Light",
       "kind": "title1",
-      "maxW": 1800
+      "maxW": 2270
     },
     "dark": {
       "x": 1320,
       "y": 1264,
       "text": "Dark",
       "kind": "title1",
-      "maxW": 1800
+      "maxW": 2270
     }
   },
   "designSystems": []
