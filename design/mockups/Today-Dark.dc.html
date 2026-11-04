@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0}
-.t-light{--d-over-bg:#F8DFDD;--d-over:#A8322C;--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
-.t-dark{--d-over-bg:#3F2220;--d-over:#F1A9A3;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
+.t-light{--today:#E3C042;--today-bg:#FBF1C7;--today-text:#6E5300;--d-over-bg:#F8DFDD;--d-over:#A8322C;--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
+.t-dark{--today:#E3C042;--today-bg:#3A3218;--today-text:#F0D77A;--d-over-bg:#3F2220;--d-over:#F1A9A3;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
 p,span,h1,h2,li{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
@@ -85,7 +85,7 @@ a{color:inherit;text-decoration:none}
 </div>
 <div style="display:flex;align-items:center;gap:4px;padding:2px 0">
 <button type="button" class="ring" aria-label="Mark done: Sign the field trip form" style="width:44px;height:44px;margin-left:-11px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink-72);box-sizing:border-box"></span></button>
-<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px">Sign the field trip form</span><span class="mono" style="font-size:12px;color:var(--muted)"><span style="padding:1px 5px;border-radius:4px;background:var(--a-tint);color:var(--a-text)">today</span> · 7:30 pm · for Theo</span></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:17px">Sign the field trip form</span><span class="mono" style="font-size:12px;color:var(--muted)"><span style="padding:1px 5px;border-radius:4px;background:var(--today-bg);color:var(--today-text)">today</span> · 7:30 pm · for Theo</span></div>
 <span class="av" role="img" aria-label="Assigned to Sam" style="width:24px;height:24px;background:var(--a2-bg);color:var(--a2);font-size:11px;box-shadow:0 0 0 2px var(--bg)">S</span>
 </div>
 </div>
