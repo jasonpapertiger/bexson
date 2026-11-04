@@ -154,6 +154,20 @@
       "w": 390,
       "h": 844,
       "title": "Calendar · Dark"
+    },
+    "ChatKeyboard-Light.dc.html": {
+      "x": 5550,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "Chat, typing · Light"
+    },
+    "ChatKeyboard-Dark.dc.html": {
+      "x": 5550,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "Chat, typing · Dark"
     }
   },
   "order": [
@@ -175,7 +189,9 @@
     "ChatQuestions-Light.dc.html",
     "ChatQuestions-Dark.dc.html",
     "Calendar-Light.dc.html",
-    "Calendar-Dark.dc.html"
+    "Calendar-Dark.dc.html",
+    "ChatKeyboard-Light.dc.html",
+    "ChatKeyboard-Dark.dc.html"
   ],
   "notes": {
     "light": {
@@ -183,14 +199,14 @@
       "y": 0,
       "text": "Light",
       "kind": "title1",
-      "maxW": 4150
+      "maxW": 4620
     },
     "dark": {
       "x": 1320,
       "y": 1264,
       "text": "Dark",
       "kind": "title1",
-      "maxW": 4150
+      "maxW": 4620
     }
   },
   "designSystems": []
