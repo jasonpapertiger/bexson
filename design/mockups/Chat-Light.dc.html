@@ -58,16 +58,31 @@ a{color:inherit;text-decoration:none}
 </div>
 </article>
 
-<div role="status" style="display:flex;align-items:center;gap:10px;padding:10px 6px 10px 14px;border-radius:999px;background:var(--surface);box-shadow:var(--pill)">
-<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink:0"><circle cx="8" cy="8" r="8" fill="#2F9D6B"></circle><path d="M4.6 8.2 7 10.5l4.4-4.6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<span style="flex:1;font-size:14px;line-height:1.3">Got it. I'll remember Theo's team wears blue.</span>
-<button type="button" style="min-height:32px;padding:0 12px;border:0;border-radius:999px;background:var(--hover);color:var(--ink);font:500 14px Geist,-apple-system,system-ui,sans-serif">Undo</button>
+<article style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:8px"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a1-bg);color:var(--a1);font-size:10px">J</span><span style="font-size:14px;font-weight:500">Jason</span><span class="mono" style="font-size:12px;color:var(--muted)">9:40 am</span></div>
+<p style="margin:0;font-size:20px;line-height:1.35;font-weight:600;letter-spacing:-.01em">Remind me to sign Theo's field trip form tomorrow night</p>
+</article>
+<article style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:20px;height:20px;border-radius:5px;background:var(--accent);display:inline-flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.6)"></span></span><span style="font-size:14px;font-weight:500">Bexson</span><span class="mono" style="font-size:12px;color:var(--muted)">9:40 am</span></div>
+<p style="margin:0;font-size:17px;line-height:1.5">Added to Family. Tap to change anything.</p>
+<div role="group" aria-label="New to-do" style="padding:8px 12px 12px 4px;border-radius:16px;background:var(--surface);box-shadow:var(--pill),0 8px 24px rgba(25,25,23,.06);display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:2px">
+<button type="button" aria-label="Mark done: Sign Theo's field trip form" style="width:44px;height:44px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink-72);box-sizing:border-box"></span></button>
+<span style="flex:1;font-size:17px">Sign Theo's field trip form</span>
+<span aria-hidden="true" style="display:inline-flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#5CBFA6"></span><span class="mono" style="font-size:12px;color:var(--muted)">Family</span></span>
 </div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;padding-left:40px">
+<button type="button" style="min-height:30px;padding:0 10px 0 8px;border:0;border-radius:999px;background:var(--deep);color:var(--ink);display:inline-flex;align-items:center;gap:6px;font:400 13px Geist,-apple-system,system-ui,sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>Tomorrow <span style="display:inline-flex;align-items:center;gap:4px;color:var(--muted)">· <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v5l-1.8 2.6c-.3.5 0 1.1.6 1.1h14.4c.6 0 .9-.6.6-1.1L18 14V9a6 6 0 0 0-6-6z"></path><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0z"></path></svg>7:30 pm</span></button>
+<button type="button" aria-label="Assigned to Jason. Change" style="width:30px;height:30px;border:0;border-radius:999px;background:var(--deep);display:inline-flex;align-items:center;justify-content:center;padding:0"><span class="av" aria-hidden="true" style="width:22px;height:22px;background:var(--a1-bg);color:var(--a1);font-size:10px">J</span></button>
+<button type="button" style="min-height:30px;padding:0 10px 0 8px;border:0;border-radius:999px;background:var(--deep);color:var(--ink);display:inline-flex;align-items:center;gap:6px;font:400 13px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:18px;height:18px;background:var(--a3-bg);color:var(--a3);font-size:9px">T</span>For Theo</button>
+</div>
+</div>
+<div style="display:flex;gap:2px;margin-left:-8px"><button type="button" style="min-height:36px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 14px Geist,-apple-system,system-ui,sans-serif">Undo</button></div>
+</article>
 </main>
 
 <div style="margin:0 12px 30px;padding:14px 14px 10px;border-radius:20px;background:var(--surface);box-shadow:var(--pill),0 8px 24px rgba(25,25,23,.06);display:flex;flex-direction:column;gap:8px">
-<p id="draft-light" style="margin:0;font-size:18px;line-height:1.45">Remember <span class="mark">Wren's</span> swim lessons moved to <span class="mark">Thursdays at 5</span><span aria-hidden="true" style="display:inline-block;width:2px;height:20px;background:var(--ink);vertical-align:-4px;margin-left:1px"></span></p>
-<p class="mono" aria-live="polite" style="margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent)"></span>Wren · Every Thu at 5 pm · Shared with Sam</p>
+<p style="margin:0;font-size:18px;line-height:1.45;color:var(--muted)">Ask, or tell Bexson something</p>
 <div style="display:flex;align-items:center;gap:2px;margin-left:-6px">
 <button type="button" style="min-height:40px;padding:0 10px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:6px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5 12.2 19.3a5 5 0 0 1-7.1-7.1l8-8a3.4 3.4 0 0 1 4.8 4.8l-8 8a1.7 1.7 0 0 1-2.4-2.4l7.3-7.3"></path></svg>Attach</button>
 <button type="button" style="min-height:40px;padding:0 10px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:6px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"></path></svg>Dictate</button>
