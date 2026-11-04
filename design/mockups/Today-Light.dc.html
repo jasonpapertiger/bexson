@@ -13,6 +13,7 @@
 body{margin:0}
 .t-light{--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
 .t-dark{--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
+p,span,h1,h2,li{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
 .lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -39,7 +40,7 @@ a{color:inherit;text-decoration:none}
 <header style="display:flex;flex-direction:column;gap:6px;padding-left:24px;position:relative">
 <span aria-hidden="true" style="position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--accent)"></span>
 <h1 style="margin:0;font-size:30px;font-weight:500;line-height:1.15;letter-spacing:-.025em">Good morning, Jason.</h1>
-<p style="margin:0;font-size:15px;color:var(--muted)">Wednesday 4 November · 3 events · 2 to-dos</p>
+<p style="margin:0;font-size:15px;color:var(--muted)"><span style="white-space:nowrap">Wednesday, November 4</span> · <span style="white-space:nowrap">3 events · 2 to&#8209;dos</span></p>
 </header>
 
 <section aria-label="Weather" style="margin:16px 0 0 24px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px">
@@ -84,7 +85,7 @@ a{color:inherit;text-decoration:none}
 <div style="display:flex;flex-direction:column;padding-left:24px">
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0"><span style="font-size:17px">Picture day is tomorrow</span><span class="mono" style="font-size:12px;color:var(--muted)">Theo</span></div>
 <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0"><span style="font-size:17px">Library books due Friday</span><span class="mono" style="font-size:12px;color:var(--muted)">Wren</span></div>
-<a href="#" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0"><span style="font-size:17px">2 to-dos due today</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mono" style="font-size:12px;color:var(--muted)">Family</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></span></a>
+<a href="#" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0"><span style="font-size:17px">2 to&#8209;dos due today</span><span style="display:inline-flex;align-items:center;gap:8px"><span class="mono" style="font-size:12px;color:var(--muted)">Family</span><svg width="8" height="13" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)" aria-hidden="true"><path d="m1.5 1.5 5 5-5 5"></path></svg></span></a>
 </div>
 
 <a href="#" style="margin:6px 0 0 24px;display:flex;align-items:center;gap:8px;min-height:44px;font-size:15px">
