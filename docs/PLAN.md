@@ -1,6 +1,6 @@
 # Bexson Family Notebook: Architecture and Phase Plan
 
-Status: **Draft for review.** No app code is written yet.
+Status: **Plan approved. Design approved (draft 4 canvas, Nov 4 2026).** Phase 1 build not started.
 Working name: "Bexson" (folder name). Easy to rename.
 
 ---
