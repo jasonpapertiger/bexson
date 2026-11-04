@@ -8,7 +8,7 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0}
 .t-light{--scrim:rgba(25,25,23,.45);--today:#E3C042;--today-bg:#FBF1C7;--today-text:#6E5300;--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--hover:rgba(25,25,23,.055);--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--d-over-bg:#F8DFDD;--d-over:#A8322C;--d-today-bg:#FBE6D6;--d-today:#A2521D;--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
@@ -159,11 +159,11 @@ N: { who: '+', whoName: 'Assign', whoBg: 'var(--deep)', whoFg: 'var(--muted)' }
 };
 const chipStyle = { over: 'background:var(--d-over-bg);color:var(--d-over)', today: 'background:var(--today-bg);color:var(--today-text)' };
 const raw = [
-{ id: 'checkup', title: "Book Wren's checkup", size: 24, weight: 500, ring: 24, pad: 7, chip: 'Yesterday', kind: 'over', meta: 'Call by 10 am · For Wren', p: 'J', date: 'Yesterday', notes: '', bell: true },
-{ id: 'form', title: 'Sign the field trip form', size: 20, weight: 400, ring: 22, pad: 10, chip: 'Today', kind: 'today', meta: '7:30 pm · For Theo', p: 'S', date: 'Today', notes: '', bell: true },
-{ id: 'reg', title: 'Renew car registration', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 12 · Not assigned', p: 'N', date: 'Nov 12', notes: '' },
-{ id: 'gift', title: 'Birthday gift for Nana', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 20 · With Theo and Wren', p: 'J', date: 'Nov 20', notes: 'She mentioned wanting a new garden kneeler.' },
-{ id: 'dry', title: 'Pick up dry cleaning', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'No date', p: 'S', date: 'Add date', notes: '' }
+{ id: 'checkup', title: "Book Wren's checkup", size: 18, weight: 600, ring: 22, pad: 10, chip: 'Yesterday', kind: 'over', meta: 'Call by 10 am · For Wren', p: 'J', date: 'Yesterday', notes: '', bell: true },
+{ id: 'form', title: 'Sign the field trip form', size: 18, weight: 400, ring: 22, pad: 10, chip: 'Today', kind: 'today', meta: '7:30 pm · For Theo', p: 'S', date: 'Today', notes: '', bell: true },
+{ id: 'reg', title: 'Renew car registration', size: 18, weight: 400, ring: 22, pad: 10, chip: '', kind: '', meta: 'Nov 12 · Not assigned', p: 'N', date: 'Nov 12', notes: '' },
+{ id: 'gift', title: 'Birthday gift for Nana', size: 18, weight: 400, ring: 22, pad: 10, chip: '', kind: '', meta: 'Nov 20 · With Theo and Wren', p: 'J', date: 'Nov 20', notes: 'She mentioned wanting a new garden kneeler.' },
+{ id: 'dry', title: 'Pick up dry cleaning', size: 18, weight: 400, ring: 22, pad: 10, chip: '', kind: '', meta: 'No date', p: 'S', date: 'Add date', notes: '' }
 ];
 const items = raw.map((t) => Object.assign({}, t, P[t.p], {
 isOpen: st.open === t.id,
@@ -173,7 +173,7 @@ chipStyle: chipStyle[t.kind] || '',
 hasWho: t.p !== 'N',
 hasBell: t.id === 'gift' ? st.rem : !!t.bell,
 noWho: t.p === 'N',
-ringColor: t.size >= 24 ? 'var(--ink-72)' : 'var(--muted)',
+ringColor: t.weight >= 600 ? 'var(--ink-72)' : 'var(--muted)',
 open: () => this.setState({ open: t.id, picker: null })
 }));
 const weeks = [];
