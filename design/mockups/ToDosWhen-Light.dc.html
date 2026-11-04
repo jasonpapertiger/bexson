@@ -15,6 +15,10 @@ body{margin:0}
 .t-dark{--scrim:rgba(0,0,0,.65);--today:#E3C042;--today-bg:#3A3218;--today-text:#F0D77A;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--hover:rgba(237,235,230,.08);--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--d-over-bg:#3F2220;--d-over:#F1A9A3;--d-today-bg:#3D2A1C;--d-today:#F0B88E;--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
 p,span,h1,h2,li{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
+.hscroll{overflow-x:auto;overflow-y:visible;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{flex-shrink:0}
+
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
 .lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
@@ -45,7 +49,7 @@ a{color:inherit;text-decoration:none}
 <p style="margin:0;font-size:15px;color:var(--muted)">Shared with Sam · 5 left</p>
 </header>
 
-<div role="group" aria-label="Show to-dos for" style="padding:14px 20px 0;display:flex;gap:2px;overflow:hidden;opacity:{{dimOpacity}};transition:opacity 200ms">
+<div role="group" aria-label="Show to-dos for" class="hscroll" style="padding:10px 20px 4px;display:flex;gap:2px;opacity:{{dimOpacity}};transition:opacity 200ms">
 <button type="button" aria-pressed="true" style="min-height:34px;padding:0 13px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);font:400 15px Geist,-apple-system,system-ui,sans-serif">Everyone</button>
 <button type="button" aria-pressed="false" style="min-height:34px;padding:0 12px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:7px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a1-bg);color:var(--a1);font-size:10px">J</span>Jason</button>
 <button type="button" aria-pressed="false" style="min-height:34px;padding:0 12px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:7px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a2-bg);color:var(--a2);font-size:10px">S</span>Sam</button>
