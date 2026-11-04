@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>To-Dos — date sheet, light</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.t-light{--scrim:rgba(25,25,23,.45);--today:#E3C042;--today-bg:#FBF1C7;--today-text:#6E5300;--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--hover:rgba(25,25,23,.055);--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--d-over-bg:#F8DFDD;--d-over:#A8322C;--d-today-bg:#FBE6D6;--d-today:#A2521D;--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
+.t-dark{--scrim:rgba(0,0,0,.65);--today:#E3C042;--today-bg:#3A3218;--today-text:#F0D77A;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--hover:rgba(237,235,230,.08);--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--d-over-bg:#3F2220;--d-over:#F1A9A3;--d-today-bg:#3D2A1C;--d-today:#F0B88E;--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
+p,span,h1,h2,li{text-wrap:pretty}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
+.lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
+.task{display:flex;align-items:flex-start;gap:4px;padding:4px 0 10px}
+.ring{width:44px;height:44px;margin-left:-12px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+.meta{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.chip{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;padding:1px 6px;border-radius:4px}
+</style>
+</helmet>
+<div class="t-light" style="position:relative;width:390px;height:844px;box-sizing:border-box;background:var(--bg);color:var(--ink);font-family:Geist,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<div aria-hidden="true" style="height:54px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;box-sizing:border-box;font:600 17px -apple-system,system-ui,sans-serif">
+<span>9:41</span>
+<span style="display:flex;align-items:center;gap:6px">
+<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"></rect><rect x="5" y="5.5" width="3" height="6.5" rx="1"></rect><rect x="10" y="3" width="3" height="9" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1"></rect></svg>
+<svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2zm0 3.7c1.4 0 2.7.5 3.6 1.4l1.3-1.3A7 7 0 0 0 8 4a7 7 0 0 0-4.9 2l1.3 1.3c.9-.9 2.2-1.4 3.6-1.4zm0 3.6c.5 0 1 .2 1.3.5L8 11.3 6.7 10c.3-.3.8-.5 1.3-.5z"></path></svg>
+<svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".4"></rect><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"></rect><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".4"></path></svg>
+</span>
+</div>
+
+<div style="height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px">
+<button type="button" aria-label="Open sidebar" style="width:44px;height:44px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"></path></svg></button>
+<button type="button" aria-label="New to-do" style="width:44px;height:44px;border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0"><span style="width:40px;height:40px;border-radius:999px;background:var(--accent);color:#191917;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--float)"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"></path></svg></span></button>
+</div>
+
+<header style="padding:14px 24px 0;display:flex;flex-direction:column;gap:6px">
+<h1 style="margin:0;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:500;letter-spacing:-.025em"><span aria-hidden="true" style="width:24px;height:24px;border-radius:6px;background:#5CBFA6;display:inline-flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5" fill="rgba(0,0,0,.6)"></circle></svg></span>Family</h1>
+<p style="margin:0;font-size:15px;color:var(--muted)">Shared with Sam · 5 left</p>
+</header>
+
+<div role="group" aria-label="Show to-dos for" style="padding:14px 20px 0;display:flex;gap:2px;overflow:hidden">
+<button type="button" aria-pressed="true" style="min-height:34px;padding:0 13px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);font:400 15px Geist,-apple-system,system-ui,sans-serif">Everyone</button>
+<button type="button" aria-pressed="false" style="min-height:34px;padding:0 12px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:7px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a1-bg);color:var(--a1);font-size:10px">J</span>Jason</button>
+<button type="button" aria-pressed="false" style="min-height:34px;padding:0 12px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:7px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a2-bg);color:var(--a2);font-size:10px">S</span>Sam</button>
+<button type="button" aria-pressed="false" style="min-height:34px;padding:0 12px 0 6px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);display:inline-flex;align-items:center;gap:7px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:20px;height:20px;background:var(--a3-bg);color:var(--a3);font-size:10px">T</span>Theo</button>
+</div>
+
+<main style="flex:1;min-height:0;padding:0 24px;display:flex;flex-direction:column;overflow:hidden">
+<div style="height:1px;background:var(--line);margin:16px 0 8px"></div>
+
+<sc-for list="{{items}}" as="item" hint-placeholder-count="5">
+<sc-if value="{{item.closed}}" hint-placeholder-val="{{true}}">
+<div class="task">
+<button type="button" class="ring" aria-label="Mark done: {{item.title}}"><span style="width:{{item.ring}}px;height:{{item.ring}}px;border-radius:50%;border:1.5px solid {{item.ringColor}};box-sizing:border-box"></span></button>
+<button type="button" onClick="{{item.open}}" style="flex:1;display:flex;flex-direction:column;gap:4px;padding:{{item.pad}}px 0 0;border:0;background:transparent;color:var(--ink);text-align:left;font-family:Geist,-apple-system,system-ui,sans-serif">
+<span style="font-size:{{item.size}}px;font-weight:{{item.weight}};letter-spacing:-.015em;line-height:1.2">{{item.title}}<sc-if value="{{item.hasBell}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Reminder set" style="display:inline-flex;margin-left:7px;vertical-align:1px;color:var(--muted)"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v5l-1.8 2.6c-.3.5 0 1.1.6 1.1h14.4c.6 0 .9-.6.6-1.1L18 14V9a6 6 0 0 0-6-6z"></path><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0z"></path></svg></span></sc-if></span>
+<span class="meta"><sc-if value="{{item.hasChip}}" hint-placeholder-val="{{false}}"><span class="chip" style="{{item.chipStyle}}">{{item.chip}}</span> · </sc-if>{{item.meta}}</span>
+</button>
+<sc-if value="{{item.hasWho}}" hint-placeholder-val="{{true}}"><span class="av" role="img" aria-label="Assigned to {{item.whoName}}" style="margin-top:12px;width:26px;height:26px;background:{{item.whoBg}};color:{{item.whoFg}};font-size:11px">{{item.who}}</span></sc-if>
+<sc-if value="{{item.noWho}}" hint-placeholder-val="{{false}}"><span role="img" aria-label="Not assigned" style="margin-top:12px;width:26px;height:26px;border-radius:50%;border:1.5px dashed var(--muted);box-sizing:border-box;flex-shrink:0"></span></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{item.isOpen}}" hint-placeholder-val="{{false}}">
+<div style="margin:4px -12px 10px;padding:10px 14px 14px;border-radius:18px;background:var(--surface);box-shadow:var(--pill),0 12px 32px rgba(25,25,23,.10);display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:4px">
+<button type="button" class="ring" aria-label="Mark done: {{item.title}}" style="margin-left:-10px"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink-72);box-sizing:border-box"></span></button>
+<button type="button" onClick="{{close}}" style="flex:1;min-height:44px;border:0;background:transparent;padding:0;text-align:left;color:var(--ink);font:500 20px Geist,-apple-system,system-ui,sans-serif;letter-spacing:-.015em">{{item.title}}</button>
+</div>
+<label style="display:block;padding-left:34px"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Notes</span>
+<textarea rows="2" placeholder="Add notes" style="width:100%;box-sizing:border-box;resize:none;border:0;background:transparent;padding:0;color:var(--ink-72);font:15px/1.5 Geist,-apple-system,system-ui,sans-serif;outline:none">{{item.notes}}</textarea></label>
+<div style="display:flex;flex-wrap:wrap;gap:6px;padding-left:28px">
+<button type="button" onClick="{{pickDate}}" aria-haspopup="dialog" style="min-height:34px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--deep);color:var(--ink);display:inline-flex;align-items:center;gap:7px;font:400 14px Geist,-apple-system,system-ui,sans-serif"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>{{item.date}}<sc-if value="{{remOn}}" hint-placeholder-val="{{true}}"><span style="display:inline-flex;align-items:center;gap:4px;color:var(--muted)">·<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v5l-1.8 2.6c-.3.5 0 1.1.6 1.1h14.4c.6 0 .9-.6.6-1.1L18 14V9a6 6 0 0 0-6-6z"></path><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0z"></path></svg>{{remTime}}</span></sc-if></button>
+<button type="button" onClick="{{pickPerson}}" aria-expanded="{{personOpen}}" aria-label="Assigned to {{item.whoName}}. Change" style="width:34px;height:34px;border:0;border-radius:999px;background:{{personBg}};display:inline-flex;align-items:center;justify-content:center;padding:0"><span class="av" aria-hidden="true" style="width:26px;height:26px;background:{{item.whoBg}};color:{{item.whoFg}};font-size:11px">{{item.who}}</span></button>
+</div>
+
+
+<sc-if value="{{personOpen}}" hint-placeholder-val="{{false}}">
+<div role="menu" aria-label="Assign to" style="margin:2px 0 0 28px;padding:6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column">
+<button type="button" role="menuitemradio" aria-checked="true" style="min-height:40px;padding:0 10px;border:0;border-radius:8px;background:var(--hover);color:var(--ink);display:flex;align-items:center;gap:10px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:22px;height:22px;background:var(--a1-bg);color:var(--a1);font-size:10px">J</span><span style="flex:1;text-align:left">Jason</span><span aria-hidden="true">✓</span></button>
+<button type="button" role="menuitemradio" aria-checked="false" style="min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:10px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><span class="av" aria-hidden="true" style="width:22px;height:22px;background:var(--a2-bg);color:var(--a2);font-size:10px">S</span><span style="flex:1;text-align:left">Sam</span></button>
+<div style="height:1px;background:var(--line);margin:4px 6px"></div>
+<button type="button" role="menuitem" style="min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--d-over);display:flex;align-items:center;font:400 15px Geist,-apple-system,system-ui,sans-serif">Remove person</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+</sc-for>
+
+<button type="button" onClick="{{toggleDone}}" aria-expanded="{{showDone}}" style="align-self:flex-start;min-height:40px;margin:4px 0 2px -10px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;gap:6px;font:400 15px Geist,-apple-system,system-ui,sans-serif"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:{{chevRot}};transition:transform 120ms"><path d="m4 2.5 3.5 3.5L4 9.5"></path></svg>{{doneLabel}}</button>
+<sc-if value="{{showDone}}" hint-placeholder-val="{{false}}">
+<div class="task" style="opacity:.75">
+<button type="button" class="ring" aria-label="Mark not done: Pay the water bill"><span style="width:20px;height:20px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2 5.8 10 11 4"></path></svg></span></button>
+<div style="flex:1;display:flex;flex-direction:column;gap:4px;padding-top:11px"><span style="font-size:18px;line-height:1.2;color:var(--muted);text-decoration:line-through">Pay the water bill</span><span class="meta">done 8:02 am · Sam</span></div>
+</div>
+</sc-if>
+</main>
+
+<div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom, transparent, var(--bg) 50%);pointer-events:none"></div>
+
+<sc-if value="{{dateOpen}}" hint-placeholder-val="{{true}}">
+<div aria-hidden="true" onClick="{{closePicker}}" style="position:absolute;inset:0;background:var(--scrim)"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="whenb-light" style="position:absolute;left:24px;right:24px;top:118px;padding:14px 14px 16px;border-radius:24px;background:var(--surface);box-shadow:0 24px 60px rgba(25,25,23,.28);display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;align-items:center;justify-content:center;position:relative;min-height:44px">
+<h2 id="whenb-light" style="margin:0;font-size:17px;font-weight:500">When?</h2>
+<button type="button" onClick="{{closePicker}}" aria-label="Close" style="position:absolute;right:0;top:0;width:44px;height:44px;border:0;border-radius:999px;background:var(--deep);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m3 3 8 8M11 3l-8 8"></path></svg></button>
+</div>
+<button type="button" style="min-height:46px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:12px;font:400 17px Geist,-apple-system,system-ui,sans-serif;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#E3C042"></circle><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" stroke="#E3C042" stroke-width="2" stroke-linecap="round"></path></svg><span style="flex:1">Today</span></button>
+<button type="button" style="min-height:46px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:12px;font:400 17px Geist,-apple-system,system-ui,sans-serif;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16a5.5 5.5 0 0 1 11 0z" fill="#EE8B3B"></path><path d="M3 19h18M12 4.5v3M5.2 8.7l1.8 1.8M18.8 8.7 17 10.5" stroke="#EE8B3B" stroke-width="2" stroke-linecap="round"></path></svg><span style="flex:1">Tomorrow</span><span class="mono" style="font-size:12px;color:var(--muted)">Thu</span></button>
+<div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));margin:6px 0 2px" aria-hidden="true">
+<span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">sun</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">mon</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">tue</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">wed</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">thu</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">fri</span><span class="mono" style="text-align:center;font-size:11px;color:var(--muted)">sat</span>
+</div>
+<sc-for list="{{weeks}}" as="week" hint-placeholder-count="4"><div style="display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:2px 0"><sc-for list="{{week.days}}" as="d" hint-placeholder-count="7"><button type="button" aria-label="{{d.label}}" aria-pressed="{{d.sel}}" style="height:40px;border:0;border-radius:999px;background:{{d.bg}};color:{{d.fg}};display:inline-flex;align-items:center;justify-content:center;padding:0;font:{{d.weight}} 16px Geist,-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums">{{d.text}}<sc-if value="{{d.isToday}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:var(--today)"></span></sc-if></button></sc-for></div></sc-for>
+<button type="button" style="min-height:46px;padding:0 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:flex;align-items:center;gap:12px;font:400 17px Geist,-apple-system,system-ui,sans-serif;text-align:left"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" style="color:var(--muted)"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"></circle></svg><span style="flex:1">Anytime</span><span class="mono" style="font-size:12px;color:var(--muted)">no date</span></button>
+<div style="height:1px;background:var(--line);margin:6px 6px"></div>
+<sc-if value="{{remOn}}" hint-placeholder-val="{{true}}">
+<div style="min-height:46px;padding:0 0 0 6px;display:flex;align-items:center;gap:12px">
+<span style="width:22px;display:inline-flex;justify-content:center;color:var(--accent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v5l-1.8 2.6c-.3.5 0 1.1.6 1.1h14.4c.6 0 .9-.6.6-1.1L18 14V9a6 6 0 0 0-6-6z"></path><path d="M9.8 19.5a2.3 2.3 0 0 0 4.4 0z"></path></svg></span>
+<span style="flex:1;font-size:17px">Remind me at <span style="font-variant-numeric:tabular-nums">{{remTime}}</span></span>
+<button type="button" onClick="{{toggleRem}}" style="min-height:36px;padding:0 12px;border:0;border-radius:999px;background:var(--deep);color:var(--ink);font:400 14px Geist,-apple-system,system-ui,sans-serif">Remove</button>
+</div>
+</sc-if>
+<sc-if value="{{remOff}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{toggleRem}}" style="min-height:46px;padding:0 6px;border:0;background:transparent;color:var(--ink-72);display:flex;align-items:center;gap:12px;font:400 17px Geist,-apple-system,system-ui,sans-serif"><span style="width:22px;display:inline-flex;justify-content:center"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"></path></svg></span>Add reminder</button>
+</sc-if>
+<button type="button" style="margin-top:10px;min-height:48px;border:0;border-radius:999px;background:var(--d-over-bg);color:var(--d-over);font:500 16px Geist,-apple-system,system-ui,sans-serif">Clear date</button>
+</div>
+</sc-if>
+<sc-if value="{{editing}}" hint-placeholder-val="{{true}}">
+<div role="toolbar" aria-label="To-do actions" style="position:absolute;left:50%;bottom:40px;transform:translateX(-50%);height:52px;padding:0 6px;border-radius:999px;background:var(--surface);box-shadow:var(--pill),0 10px 30px rgba(25,25,23,.16);display:flex;align-items:center;gap:2px">
+<button type="button" style="min-height:44px;padding:0 14px 0 10px;border:0;border-radius:999px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;gap:7px;font:500 15px Geist,-apple-system,system-ui,sans-serif"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h14M13 6.5l5.5 5.5-5.5 5.5"></path></svg>Move</button>
+<span aria-hidden="true" style="width:1px;height:22px;background:var(--line)"></span>
+<button type="button" aria-label="Duplicate" style="width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11.5" height="11.5" rx="2.5"></rect><path d="M5 15.5V6.5a1.5 1.5 0 0 1 1.5-1.5h9"></path></svg></button>
+<button type="button" aria-label="Delete" style="width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--d-over);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"></path></svg></button>
+</div>
+</sc-if>
+<sc-if value="{{notEditing}}" hint-placeholder-val="{{false}}">
+<button type="button" style="position:absolute;right:16px;bottom:40px;height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--accent);color:#191917;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--float);font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.8V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"></path></svg>Chat</button>
+</sc-if>
+<div aria-hidden="true" style="position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--ink)"></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { open: 'gift', picker: 'date', showDone: false, rem: true }; }
+renderVals() {
+const st = this.state;
+const P = {
+J: { who: 'J', whoName: 'Jason', whoBg: 'var(--a1-bg)', whoFg: 'var(--a1)' },
+S: { who: 'S', whoName: 'Sam', whoBg: 'var(--a2-bg)', whoFg: 'var(--a2)' },
+N: { who: '+', whoName: 'Assign', whoBg: 'var(--deep)', whoFg: 'var(--muted)' }
+};
+const chipStyle = { over: 'background:var(--d-over-bg);color:var(--d-over)', today: 'background:var(--today-bg);color:var(--today-text)' };
+const raw = [
+{ id: 'checkup', title: "Book Wren's checkup", size: 24, weight: 500, ring: 24, pad: 7, chip: 'Yesterday', kind: 'over', meta: 'call by 10 am · for Wren', p: 'J', date: 'Yesterday', notes: '', bell: true },
+{ id: 'form', title: 'Sign the field trip form', size: 20, weight: 400, ring: 22, pad: 10, chip: 'Today', kind: 'today', meta: '7:30 pm · for Theo', p: 'S', date: 'Today', notes: '', bell: true },
+{ id: 'reg', title: 'Renew car registration', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 12 · not assigned', p: 'N', date: 'Nov 12', notes: '' },
+{ id: 'gift', title: 'Birthday gift for Nana', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 20 · with Theo and Wren', p: 'J', date: 'Nov 20', notes: 'She mentioned wanting a new garden kneeler.' },
+{ id: 'dry', title: 'Pick up dry cleaning', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'No date', p: 'S', date: 'Add date', notes: '' }
+];
+const items = raw.map((t) => Object.assign({}, t, P[t.p], {
+isOpen: st.open === t.id,
+closed: st.open !== t.id,
+hasChip: !!t.chip,
+chipStyle: chipStyle[t.kind] || '',
+hasWho: t.p !== 'N',
+hasBell: t.id === 'gift' ? st.rem : !!t.bell,
+noWho: t.p === 'N',
+ringColor: t.size >= 24 ? 'var(--ink-72)' : 'var(--muted)',
+open: () => this.setState({ open: t.id, picker: null })
+}));
+const weeks = [];
+for (let w = 0; w < 4; w++) {
+const days = [];
+for (let i = 0; i < 7; i++) {
+const n = 1 + w * 7 + i;
+const past = n < 4, today = n === 4, sel = n === 20;
+days.push({ text: past || today ? '' : String(n), label: today ? 'Today, November 4' : 'November ' + n, isToday: today, sel: sel,
+bg: sel ? 'var(--ink)' : 'transparent', fg: sel ? 'var(--on-ink)' : 'var(--ink)', weight: sel ? 500 : 400 });
+}
+weeks.push({ days: days });
+}
+return {
+weeks: weeks,
+remOn: st.rem, remOff: !st.rem, remTime: '9:00 am',
+toggleRem: () => this.setState({ rem: !st.rem }),
+closePicker: () => this.setState({ picker: null }),
+items: items,
+editing: !!st.open,
+notEditing: !st.open,
+close: () => this.setState({ open: null, picker: null }),
+dateOpen: st.picker === 'date',
+personOpen: st.picker === 'person',
+dateBg: st.picker === 'date' ? 'var(--hover)' : 'var(--deep)',
+personBg: st.picker === 'person' ? 'var(--hover)' : 'var(--deep)',
+pickDate: () => this.setState({ picker: st.picker === 'date' ? null : 'date' }),
+pickPerson: () => this.setState({ picker: st.picker === 'person' ? null : 'person' }),
+showDone: st.showDone,
+doneLabel: st.showDone ? 'Hide completed · 1' : 'Show completed · 1',
+chevRot: st.showDone ? 'rotate(90deg)' : 'rotate(0deg)',
+toggleDone: () => this.setState({ showDone: !st.showDone })
+};
+}
+}
+</script>
+</body>
+</html>

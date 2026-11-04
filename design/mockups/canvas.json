@@ -45,7 +45,7 @@
       "y": 300,
       "w": 390,
       "h": 844,
-      "title": "To-Dos · Light",
+      "title": "To-Dos, task open · Light",
       "is_interactive": true
     },
     "Sidebar-Dark.dc.html": {
@@ -76,7 +76,7 @@
       "y": 1500,
       "w": 390,
       "h": 844,
-      "title": "To-Dos · Dark",
+      "title": "To-Dos, task open · Dark",
       "is_interactive": true
     },
     "EventSheet-Light.dc.html": {
@@ -110,6 +110,22 @@
       "h": 844,
       "title": "New list · Dark",
       "is_interactive": true
+    },
+    "ToDosWhen-Light.dc.html": {
+      "x": 4140,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "To-Dos, date sheet · Light",
+      "is_interactive": true
+    },
+    "ToDosWhen-Dark.dc.html": {
+      "x": 4140,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "To-Dos, date sheet · Dark",
+      "is_interactive": true
     }
   },
   "order": [
@@ -125,7 +141,9 @@
     "EventSheet-Light.dc.html",
     "EventSheet-Dark.dc.html",
     "SidebarNew-Light.dc.html",
-    "SidebarNew-Dark.dc.html"
+    "SidebarNew-Dark.dc.html",
+    "ToDosWhen-Light.dc.html",
+    "ToDosWhen-Dark.dc.html"
   ],
   "notes": {
     "light": {
@@ -133,14 +151,14 @@
       "y": 0,
       "text": "Light",
       "kind": "title1",
-      "maxW": 2740
+      "maxW": 3210
     },
     "dark": {
       "x": 1320,
       "y": 1264,
       "text": "Dark",
       "kind": "title1",
-      "maxW": 2740
+      "maxW": 3210
     }
   },
   "designSystems": []
