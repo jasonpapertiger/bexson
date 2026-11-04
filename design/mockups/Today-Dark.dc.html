@@ -15,9 +15,11 @@ body{margin:0}
 .t-dark{--today:#E3C042;--today-bg:#3A3218;--today-text:#F0D77A;--d-over-bg:#3F2220;--d-over:#F1A9A3;--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
 p,span,h1,h2,li{text-wrap:pretty}
 a{color:inherit;text-decoration:none}
-@keyframes wq-pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(170px - 100%))}}
+@keyframes wq-pan{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(calc(128px - 100%))}}
 .pan{animation:wq-pan 14s ease-in-out infinite alternate}
-@media (prefers-reduced-motion: reduce){.pan{animation:none}}
+@keyframes live-pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,90,40,.45)}60%{box-shadow:0 0 0 6px rgba(240,90,40,0)}}
+.live{animation:live-pulse 2s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.pan,.live{animation:none}}
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
 .lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
@@ -36,9 +38,9 @@ a{color:inherit;text-decoration:none}
 
 <div style="height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px">
 <button type="button" aria-label="Open sidebar" style="width:44px;height:44px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"></path></svg></button>
-<a href="#" aria-label="Now on WQXR: Debussy, Clair de lune, from Suite bergamasque, Seong-Jin Cho. Opens the WQXR playlist" style="min-width:0;max-width:250px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;background:var(--surface);box-shadow:var(--pill);display:flex;align-items:center;gap:8px">
-<span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:var(--deep);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.5" r="1.6"></circle><path d="M12 9.1 7.5 21M12 9.1 16.5 21M9.3 16.3h5.4"></path><path d="M8.2 4.3a5 5 0 0 0 0 6.4M15.8 4.3a5 5 0 0 1 0 6.4M5.5 2a8.5 8.5 0 0 0 0 11M18.5 2a8.5 8.5 0 0 1 0 11"></path></svg></span>
-<span style="display:flex;flex-direction:column;min-width:0"><span class="lbl" style="font-size:10px;line-height:1.2">Now on WQXR</span><span style="display:block;width:170px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to right,transparent 0,#000 6px,#000 calc(100% - 14px),transparent)"><span class="pan" style="display:inline-block;white-space:nowrap;font-size:13px;line-height:1.3;padding:0 6px">Debussy · Clair de lune, from Suite bergamasque · Seong-Jin Cho</span></span></span>
+<a href="#" aria-label="Now on WQXR: Debussy, Clair de lune, from Suite bergamasque, Seong-Jin Cho. Opens the WQXR playlist" style="min-width:0;min-height:44px;padding:0 12px 0 14px;border-radius:999px;background:var(--surface);box-shadow:var(--pill);display:flex;align-items:center;gap:8px">
+<span aria-hidden="true" class="live" style="width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0"></span>
+<span style="display:flex;flex-direction:column;min-width:0"><span class="lbl" style="font-size:10px;line-height:1.2">Now on WQXR</span><span style="display:block;width:128px;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(to right,transparent 0,#000 6px,#000 calc(100% - 14px),transparent)"><span class="pan" style="display:inline-block;white-space:nowrap;font-size:13px;line-height:1.3;padding:0 6px">Debussy · Clair de lune, from Suite bergamasque · Seong-Jin Cho</span></span></span>
 </a>
 </div>
 
