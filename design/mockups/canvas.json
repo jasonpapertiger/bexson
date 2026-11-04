@@ -29,7 +29,8 @@
       "y": 300,
       "w": 390,
       "h": 844,
-      "title": "Today · Light"
+      "title": "Today · Light",
+      "is_interactive": true
     },
     "Chat-Light.dc.html": {
       "x": 2260,
@@ -58,7 +59,8 @@
       "y": 1500,
       "w": 390,
       "h": 844,
-      "title": "Today · Dark"
+      "title": "Today · Dark",
+      "is_interactive": true
     },
     "Chat-Dark.dc.html": {
       "x": 2260,
@@ -74,6 +76,22 @@
       "h": 844,
       "title": "To-Dos · Dark",
       "is_interactive": true
+    },
+    "EventSheet-Light.dc.html": {
+      "x": 3200,
+      "y": 300,
+      "w": 390,
+      "h": 844,
+      "title": "Event · Light",
+      "is_interactive": true
+    },
+    "EventSheet-Dark.dc.html": {
+      "x": 3200,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "Event · Dark",
+      "is_interactive": true
     }
   },
   "order": [
@@ -85,7 +103,9 @@
     "Sidebar-Dark.dc.html",
     "Today-Dark.dc.html",
     "Chat-Dark.dc.html",
-    "ToDos-Dark.dc.html"
+    "ToDos-Dark.dc.html",
+    "EventSheet-Light.dc.html",
+    "EventSheet-Dark.dc.html"
   ],
   "notes": {
     "light": {
@@ -93,14 +113,14 @@
       "y": 0,
       "text": "Light",
       "kind": "title1",
-      "maxW": 1800
+      "maxW": 2270
     },
     "dark": {
       "x": 1320,
       "y": 1264,
       "text": "Dark",
       "kind": "title1",
-      "maxW": 1800
+      "maxW": 2270
     }
   },
   "designSystems": []
