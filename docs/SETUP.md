@@ -15,7 +15,7 @@ Only Phase 1 items are needed now. Later phases are listed so there are no surpr
 | 7 | **Anthropic API key** in a dedicated workspace, with a workspace spend limit set in the Console as a backstop | You create it at console.anthropic.com and paste it into Vercel env vars (not into chat) | The app enforces its own monthly limit as well |
 | 8 | The two **Apple ID emails** for the allowlist | You | Both parents should pick "Share My Email" at first sign-in |
 | 9 | **XcodeGen** (`brew install xcodegen`) | Me | Generates the Xcode project from a text file |
-| 10 | GitHub repo (private) | Me | See the open question below |
+| 10 | GitHub repo (private) | Done | https://github.com/jasonpapertiger/bexson |
 
 ### Vercel environment variables (set in Vercel, never in the app)
 `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (cron and ledger only), `SUPABASE_PUBLISHABLE_KEY`, `CRON_SHARED_SECRET`, `TOKEN_ENCRYPTION_KEY` (Phase 2)
@@ -31,6 +31,3 @@ Only Phase 1 items are needed now. Later phases are listed so there are no surpr
 | 3 | Gmail API on the same Google project (restricted scope, see the 7-day note in PLAN.md §9); Notion public integration (client ID and secret) |
 | 4 | APNs auth key (`.p8`), Key ID, Team ID |
 | 5 | Per-connector OAuth apps (TBD); WQXR data-source check |
-
-## Open question
-- **GitHub account:** `gh` is signed in as **jasonpapertiger**. Is that your personal account, or should the repo go somewhere else?
