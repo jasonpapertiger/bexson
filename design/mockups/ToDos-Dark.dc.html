@@ -159,11 +159,11 @@ N: { who: '+', whoName: 'Assign', whoBg: 'var(--deep)', whoFg: 'var(--muted)' }
 };
 const chipStyle = { over: 'background:var(--d-over-bg);color:var(--d-over)', today: 'background:var(--today-bg);color:var(--today-text)' };
 const raw = [
-{ id: 'checkup', title: "Book Wren's checkup", size: 24, weight: 500, ring: 24, pad: 7, chip: '1 day late', kind: 'over', meta: 'call by 10 am · for Wren', p: 'J', date: 'Tue, Nov 3', notes: '', bell: true },
-{ id: 'form', title: 'Sign the field trip form', size: 20, weight: 400, ring: 22, pad: 10, chip: 'today', kind: 'today', meta: '7:30 pm · for Theo', p: 'S', date: 'Today', notes: '', bell: true },
-{ id: 'reg', title: 'Renew car registration', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'nov 12 · not assigned', p: 'N', date: 'Thu, Nov 12', notes: '' },
-{ id: 'gift', title: 'Birthday gift for Nana', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'nov 20 · with Theo and Wren', p: 'J', date: 'Fri, Nov 20', notes: 'She mentioned wanting a new garden kneeler.' },
-{ id: 'dry', title: 'Pick up dry cleaning', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'anytime', p: 'S', date: 'Add date', notes: '' }
+{ id: 'checkup', title: "Book Wren's checkup", size: 24, weight: 500, ring: 24, pad: 7, chip: 'Yesterday', kind: 'over', meta: 'call by 10 am · for Wren', p: 'J', date: 'Yesterday', notes: '', bell: true },
+{ id: 'form', title: 'Sign the field trip form', size: 20, weight: 400, ring: 22, pad: 10, chip: 'Today', kind: 'today', meta: '7:30 pm · for Theo', p: 'S', date: 'Today', notes: '', bell: true },
+{ id: 'reg', title: 'Renew car registration', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 12 · not assigned', p: 'N', date: 'Nov 12', notes: '' },
+{ id: 'gift', title: 'Birthday gift for Nana', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'Nov 20 · with Theo and Wren', p: 'J', date: 'Nov 20', notes: 'She mentioned wanting a new garden kneeler.' },
+{ id: 'dry', title: 'Pick up dry cleaning', size: 18, weight: 400, ring: 20, pad: 11, chip: '', kind: '', meta: 'No date', p: 'S', date: 'Add date', notes: '' }
 ];
 const items = raw.map((t) => Object.assign({}, t, P[t.p], {
 isOpen: st.open === t.id,
