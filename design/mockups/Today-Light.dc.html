@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0}
-.t-light{--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--on-ink:#FFFDFA;--yellow:#E3C042;--y-tint:#FBF1C7;--y-text:#6E5300;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
-.t-dark{--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--yellow:#E3C042;--y-tint:#3A3218;--y-text:#F0D77A;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
+.t-light{--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
+.t-dark{--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C;--pill:0 0 0 1px rgba(237,235,230,.08);--float:0 10px 30px rgba(0,0,0,.5);--a1-bg:#53422F;--a1:#EDD1B6;--a2-bg:#2F5342;--a2:#B6EDD1;--a3-bg:#2F4253;--a3:#B6D1ED;--a4-bg:#533242;--a4:#EDB6D1}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
 .lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 
 <main style="flex:1;min-height:0;padding:16px 24px 0 24px;display:flex;flex-direction:column">
 <header style="display:flex;flex-direction:column;gap:6px;padding-left:24px;position:relative">
-<span aria-hidden="true" style="position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--yellow)"></span>
+<span aria-hidden="true" style="position:absolute;left:0;top:13px;width:12px;height:12px;border-radius:50%;background:var(--accent)"></span>
 <h1 style="margin:0;font-size:30px;font-weight:500;line-height:1.15;letter-spacing:-.025em">Good morning, Jason.</h1>
 <p style="margin:0;font-size:15px;color:var(--muted)">Wednesday 4 November · 3 events · 2 to-dos</p>
 </header>
@@ -60,10 +60,10 @@ a{color:inherit;text-decoration:none}
 </div>
 </div>
 <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0">
-<span aria-hidden="true" style="width:12px;height:12px;margin:9px 0 0 0;border-radius:50%;background:var(--yellow)"></span>
+<span aria-hidden="true" style="width:12px;height:12px;margin:9px 0 0 0;border-radius:50%;background:var(--accent)"></span>
 <div style="flex:1;display:flex;flex-direction:column;gap:4px">
 <span style="font-size:24px;font-weight:500;letter-spacing:-.02em">Soccer practice</span>
-<span class="mono" style="font-size:12px;color:var(--muted)">15:30 · Riverside Field · <span style="color:var(--y-text);background:var(--y-tint);padding:1px 5px;border-radius:4px">next</span></span>
+<span class="mono" style="font-size:12px;color:var(--muted)">15:30 · Riverside Field · <span style="color:var(--a-text);background:var(--a-tint);padding:1px 5px;border-radius:4px">next</span></span>
 </div>
 <span style="display:flex;margin-top:6px">
 <span class="av" role="img" aria-label="Theo" style="width:26px;height:26px;background:var(--a3-bg);color:var(--a3);font-size:11px;box-shadow:0 0 0 2px var(--bg)">T</span>
@@ -86,8 +86,8 @@ a{color:inherit;text-decoration:none}
 <a href="#" style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0"><span style="font-size:17px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px">2 to-dos due today</span><span class="mono" style="font-size:12px;color:var(--muted)">Family ›</span></a>
 </div>
 
-<a href="#" style="margin:14px 0 0 24px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;background:var(--y-tint);color:var(--y-text);font-size:15px;font-weight:500">
-<span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--yellow)"></span>6 new things in the Brain to check</a>
+<a href="#" style="margin:14px 0 0 24px;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 12px;border-radius:999px;background:var(--a-tint);color:var(--a-text);font-size:15px;font-weight:500">
+<span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--accent)"></span>Bexson has 2 questions for you</a>
 </main>
 
 <a href="#" style="position:absolute;left:24px;bottom:50px;display:flex;flex-direction:column;gap:3px;max-width:200px">
@@ -95,7 +95,7 @@ a{color:inherit;text-decoration:none}
 <span style="font-size:14px">Debussy · Clair de lune</span>
 </a>
 
-<button type="button" style="position:absolute;right:16px;bottom:40px;height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;gap:8px;box-shadow:var(--float);font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.8V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"></path></svg>Chat</button>
+<button type="button" style="position:absolute;right:16px;bottom:40px;height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--accent);color:#191917;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--float);font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.8V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"></path></svg>Chat</button>
 <div aria-hidden="true" style="position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;background:var(--ink)"></div>
 </div>
 </x-dc>

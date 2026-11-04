@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0}
-.t-light{--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--group:#F2F1EC;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--hover:rgba(25,25,23,.055);--on-ink:#FFFDFA;--yellow:#E3C042;--y-tint:#FBF1C7;--y-text:#6E5300;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--d-over-bg:#F8DFDD;--d-over:#A8322C;--d-today-bg:#FBE6D6;--d-today:#A2521D;--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
-.t-dark{--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--group:#242422;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--hover:rgba(237,235,230,.08);--on-ink:#1C1C1A;--yellow:#E3C042;--y-tint:#3A3218;--y-text:#F0D77A}
+.t-light{--bg:#FAF9F7;--surface:#FFFDFA;--deep:#F0EFEA;--group:#F2F1EC;--ink:#191917;--ink-72:rgba(25,25,23,.72);--muted:#6E6B64;--line:#E4E2DC;--hover:rgba(25,25,23,.055);--on-ink:#FFFDFA;--accent:#F05A28;--a-tint:#FDE4D8;--a-text:#A33A12;--o-text:#C2410C;--pill:0 0 0 1px rgba(25,25,23,.06),0 1px 2px rgba(25,25,23,.06);--float:0 10px 30px rgba(25,25,23,.18);--d-over-bg:#F8DFDD;--d-over:#A8322C;--d-today-bg:#FBE6D6;--d-today:#A2521D;--a1-bg:#F6E6D5;--a1:#6F4D2A;--a2-bg:#D5F6E6;--a2:#2A6F4D;--a3-bg:#D5E6F6;--a3:#2A4D6F;--a4-bg:#F6D5E6;--a4:#6F2A4D}
+.t-dark{--bg:#1C1C1A;--surface:#252523;--deep:#2C2B29;--group:#242422;--ink:#EDEBE6;--ink-72:rgba(237,235,230,.72);--muted:#A3A097;--line:#33322F;--hover:rgba(237,235,230,.08);--on-ink:#1C1C1A;--accent:#F05A28;--a-tint:#3D2117;--a-text:#FF9A70;--o-text:#FF8A5C}
 a{color:inherit;text-decoration:none}
 .mono{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace}
 .lbl{font-family:'Geist Mono',ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -25,9 +25,9 @@ a{color:inherit;text-decoration:none}
 <div class="t-light" style="width:1200px;height:1440px;box-sizing:border-box;padding:72px 80px;background:var(--bg);color:var(--ink);font-family:Geist,-apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:52px">
 
 <header style="display:flex;flex-direction:column;gap:14px">
-<p class="lbl" style="margin:0;display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--yellow)"></span>Bexson · design system · draft 3</p>
+<p class="lbl" style="margin:0;display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent)"></span>Bexson · design system · draft 4</p>
 <h1 style="margin:0;font-size:64px;font-weight:500;line-height:1;letter-spacing:-.04em">Quiet light, for a family.</h1>
-<p style="margin:0;max-width:760px;font-size:18px;line-height:1.5;color:var(--muted)">Your Quiet Light UI tokens, scaled for iPhone, with Pip-style typography: Geist for words, Geist Mono for times and labels, size for importance. Black is the only button color. Yellow marks what's next, what's new, and what the Brain understood.</p>
+<p style="margin:0;max-width:760px;font-size:18px;line-height:1.5;color:var(--muted)">Your Quiet Light UI tokens, scaled for iPhone, with Pip-style typography: Geist for words, Geist Mono for times and labels, size for importance. Orange is the accent: Chat, +, Send, what's next, and the words Bexson recognizes as you type.</p>
 </header>
 
 <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:56px">
@@ -42,8 +42,8 @@ a{color:inherit;text-decoration:none}
 <div class="sw"><span class="chipsw" style="background:var(--group)"></span><span style="flex:1">Group</span><span class="mono" style="font-size:12px;color:var(--muted)">#F2F1EC</span></div>
 <div class="sw"><span class="chipsw" style="background:var(--ink)"></span><span style="flex:1">Ink · 16.6:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#191917</span></div>
 <div class="sw"><span class="chipsw" style="background:var(--muted)"></span><span style="flex:1">Muted · 5.1:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#6E6B64</span></div>
-<div class="sw"><span class="chipsw" style="background:var(--yellow)"></span><span style="flex:1">Yellow · fill only</span><span class="mono" style="font-size:12px;color:var(--muted)">#E3C042</span></div>
-<div class="sw"><span class="chipsw" style="background:var(--y-tint);display:inline-flex;align-items:center;justify-content:center;color:var(--y-text);font-size:12px;font-weight:500">Aa</span><span style="flex:1">Highlight · 6.4:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#FBF1C7</span></div>
+<div class="sw"><span class="chipsw" style="background:var(--accent)"></span><span style="flex:1">Orange · ink text 5.1:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#F05A28</span></div>
+<div class="sw"><span class="chipsw" style="background:var(--a-tint);display:inline-flex;align-items:center;justify-content:center;color:var(--a-text);font-size:12px;font-weight:500">Aa</span><span style="flex:1">Tint · 5.4:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#FDE4D8</span></div>
 </div>
 <div class="t-dark" style="background:var(--bg);color:var(--ink);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:9px">
 <p style="margin:0 0 4px;font-size:17px;font-weight:500">Dark</p>
@@ -52,11 +52,11 @@ a{color:inherit;text-decoration:none}
 <div class="sw"><span class="chipsw" style="background:var(--group);border:1px solid var(--line)"></span><span style="flex:1">Group</span><span class="mono" style="font-size:12px;color:var(--muted)">#242422</span></div>
 <div class="sw"><span class="chipsw" style="background:var(--ink)"></span><span style="flex:1">Ink · 14.4:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#EDEBE6</span></div>
 <div class="sw"><span class="chipsw" style="background:var(--muted)"></span><span style="flex:1">Muted · 6.6:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#A3A097</span></div>
-<div class="sw"><span class="chipsw" style="background:var(--yellow)"></span><span style="flex:1">Yellow · fill only</span><span class="mono" style="font-size:12px;color:var(--muted)">#E3C042</span></div>
-<div class="sw"><span class="chipsw" style="background:var(--y-tint);display:inline-flex;align-items:center;justify-content:center;color:var(--y-text);font-size:12px;font-weight:500">Aa</span><span style="flex:1">Highlight · 8.9:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#3A3218</span></div>
+<div class="sw"><span class="chipsw" style="background:var(--accent)"></span><span style="flex:1">Orange · ink text 5.1:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#F05A28</span></div>
+<div class="sw"><span class="chipsw" style="background:var(--a-tint);display:inline-flex;align-items:center;justify-content:center;color:var(--a-text);font-size:12px;font-weight:500">Aa</span><span style="flex:1">Tint · 7.1:1</span><span class="mono" style="font-size:12px;color:var(--muted)">#3D2117</span></div>
 </div>
 </div>
-<p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">Everything else is neutral. Color appears only when it means something: due timing, list identity, people, and yellow for attention.</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">Everything else is neutral. Color appears only when it means something: due timing, list identity, people, and orange for attention.</p>
 </section>
 
 <section style="display:flex;flex-direction:column;gap:16px">
@@ -75,8 +75,8 @@ a{color:inherit;text-decoration:none}
 <section style="display:flex;flex-direction:column;gap:16px">
 <p class="lbl" style="margin:0">03 · Controls</p>
 <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-<button type="button" style="height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;gap:8px;box-shadow:var(--float);font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.8V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"></path></svg>Chat</button>
-<button type="button" aria-label="New to-do" style="width:40px;height:40px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--float);padding:0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"></path></svg></button>
+<button type="button" style="height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--accent);color:#191917;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--float);font:500 17px Geist,-apple-system,system-ui,sans-serif"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.8V17.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z"></path></svg>Chat</button>
+<button type="button" aria-label="New to-do" style="width:40px;height:40px;border-radius:999px;background:var(--accent);color:#191917;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--float);padding:0"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"></path></svg></button>
 <button type="button" aria-label="Open sidebar" style="width:44px;height:44px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h11M4 17h16"></path></svg></button>
 <button type="button" style="min-height:34px;padding:0 13px;border:0;border-radius:999px;background:var(--surface);box-shadow:var(--pill);color:var(--ink);font:400 15px Geist,-apple-system,system-ui,sans-serif">Everyone</button>
 <button type="button" style="min-height:34px;padding:0 13px;border:0;border-radius:999px;background:transparent;color:var(--ink-72);font:400 15px Geist,-apple-system,system-ui,sans-serif">Jason</button>
@@ -94,16 +94,16 @@ a{color:inherit;text-decoration:none}
 <p class="lbl" style="margin:0">04 · Signals</p>
 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
 <span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--d-over-bg);color:var(--d-over)">1 day late</span>
-<span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--d-today-bg);color:var(--d-today)">today</span>
-<span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--y-tint);color:var(--y-text)">next</span>
+<span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--a-tint);color:var(--a-text)">today</span>
+<span class="mono" style="font-size:12px;padding:1px 6px;border-radius:4px;background:var(--a-tint);color:var(--a-text)">next</span>
 <span class="mono" style="font-size:12px;color:var(--muted)">nov 12</span>
 <span class="mono" style="font-size:12px;color:var(--muted)">anytime</span>
 </div>
 <div style="display:flex;align-items:center;gap:18px">
 <span style="width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink-72);box-sizing:border-box"></span>
 <span style="width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);box-sizing:border-box"></span>
-<span style="width:20px;height:20px;border-radius:50%;background:var(--yellow);display:inline-flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="#191917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2 5.8 10 11 4"></path></svg></span>
-<span style="width:12px;height:12px;border-radius:50%;background:var(--yellow)"></span>
+<span style="width:20px;height:20px;border-radius:50%;background:var(--accent);display:inline-flex;align-items:center;justify-content:center"><svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.2 5.8 10 11 4"></path></svg></span>
+<span style="width:12px;height:12px;border-radius:50%;background:var(--accent)"></span>
 <span style="display:flex;gap:6px">
 <span style="width:26px;height:26px;border-radius:50%;background:var(--a1-bg);color:var(--a1);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">J</span>
 <span style="width:26px;height:26px;border-radius:50%;background:var(--a2-bg);color:var(--a2);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">S</span>
@@ -113,10 +113,10 @@ a{color:inherit;text-decoration:none}
 </span>
 </div>
 <div style="padding:14px;border-radius:20px;background:var(--surface);box-shadow:var(--pill);display:flex;flex-direction:column;gap:8px">
-<p style="margin:0;font-size:18px;line-height:1.45">Remember <span style="background:var(--y-tint);border-radius:4px;padding:0 3px">Wren's</span> swim lessons moved to <span style="background:var(--y-tint);border-radius:4px;padding:0 3px">Thursdays at 5</span></p>
-<p class="mono" style="margin:0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:6px;height:6px;border-radius:50%;background:var(--yellow)"></span>Brain · Wren · every Thu 17:00 · shared</p>
+<p style="margin:0;font-size:18px;line-height:1.45">Remember <span style="color:var(--o-text)">Wren's</span> swim lessons moved to <span style="color:var(--o-text)">Thursdays at 5</span></p>
+<p class="mono" style="margin:0;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:6px;height:6px;border-radius:50%;background:var(--accent)"></span>Wren · every thu 17:00 · shared with Sam</p>
 </div>
-<p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">While you type, the Brain highlights the people, dates and times it recognizes, and shows what it will save before you send.</p>
+<p style="margin:0;font-size:14px;line-height:1.5;color:var(--muted)">While you type, Bexson colors the people, dates and times it recognizes, and shows what it understood before you send. Nothing to file or manage: tell it, and it remembers.</p>
 </section>
 </div>
 
