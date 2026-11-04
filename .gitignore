@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env*
+!.env.example
+.vercel/
+ios/*.xcodeproj/xcuserdata/
+DerivedData/
+build/
