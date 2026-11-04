@@ -1,0 +1,33 @@
+# Handoff: where the build stands
+
+Last updated: Nov 4, 2026
+
+## Done
+- Plan approved: `docs/PLAN.md`. Setup list: `docs/SETUP.md`.
+- Design approved (draft 4). Canvas: https://claude.ai/artifact/GeKm4c36iAeS9zZGj1foRh (private). Copies of every screen are in `design/mockups/`; tokens in `design/tokens.json`.
+- GitHub: https://github.com/jasonpapertiger/bexson (private), branch `main`.
+- Supabase project created: **bexson**, ref `jhmujakhycxnbdqhxnub`, org "Paper Tiger huh" (free), region us-east-1. Empty so far.
+- XcodeGen installed (`brew`). Xcode 27.2 is installed at /Applications/Xcode.app.
+
+## Key design decisions (beyond PLAN.md)
+- Navigation: sidebar drawer (Today, Calendar, Chat, lists, family) + floating orange **Chat** button (pointed top-left corner). **+** at top right where adding applies. No tab bar.
+- Bexson is the app and the voice. No "Brain"/"Memory" screen. Saving shows a muted "Memory updated · <fact> · Undo" line under the reply. Questions (conflicts, sensitive confirms, weekly review) appear as cards in Chat.
+- Chat requests create real items (e.g. a to-do) shown as editable inline cards in the reply.
+- To-dos open in place (Things-style card), "When?" sheet with calendar and built-in reminder, floating Move / Duplicate / Delete pill, show/hide completed.
+- Today: greeting card (weather icon + temp + WQXR pill in top bar), compact one-line events (past hidden, all-day first, "View more"), to-dos section.
+- Type: Geist + Geist Mono; 400/500, 600 only for next/urgent. US 12-hour times, relative dates (Yesterday / Today / Tomorrow / Nov 20), sentence case.
+- Colors: Quiet Light UI tokens; orange accent #F05A28 (ink labels), yellow #E3C042 for "Today" (star icon).
+
+## Blocked on Jason
+1. Accept the Xcode license: `sudo xcodebuild -license accept` (then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`).
+2. Apple Developer Team ID.
+3. The two parent Apple ID emails (sign-in allowlist).
+4. Real family names and birthdates.
+5. Anthropic API key (paste into Vercel env, not chat).
+6. Open question: move Apple Weather credit into a forecast sheet?
+
+## Next steps
+1. Apply the Phase 1 schema to Supabase (households, allowed_parents, people, memory_* tables with pgvector + full-text, memory_questions, chat_threads/messages, todo_lists/todos, ai_usage/ai_budget), RLS, the before-user-created auth hook, storage buckets.
+2. Backend on Vercel (TypeScript): /api/chat (streaming, model routing, memory retrieval, citations, inline cards), memory capture, usage + budget.
+3. iOS app via XcodeGen: design system, Sign in with Apple, sidebar, Today, Chat, To-Dos, Family, appearance setting, Share Extension.
+4. Build in Simulator and verify.
