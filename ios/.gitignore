@@ -1,0 +1,19 @@
+# Local config (Team ID, overrides)
+Config/Local.xcconfig
+
+# Generated project (run `xcodegen generate`)
+Bexson.xcodeproj/
+
+# Build products
+build/
+DerivedData/
+*.xcresult
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+.swiftpm/
+.build/

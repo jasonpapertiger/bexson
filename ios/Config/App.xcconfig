@@ -1,0 +1,16 @@
+// Bexson app configuration. Public values only; nothing here is secret.
+// "//" starts a comment in xcconfig files, so URLs use the "/$()/" trick.
+
+// Supabase project "bexson". The publishable key is public by design;
+// row-level security does the protecting.
+SUPABASE_URL = https:/$()/jhmujakhycxnbdqhxnub.supabase.co
+SUPABASE_PUBLISHABLE_KEY = sb_publishable_jVPI28UgBUaLSXEr37wEMw_T1-1UPB7
+
+// Bexson backend on Vercel (placeholder until it is deployed).
+// Override in Local.xcconfig, e.g. BACKEND_URL = http:/$()/localhost:3000
+BACKEND_URL = https:/$()/bexson-backend.invalid
+
+// Set DEVELOPMENT_TEAM in Local.xcconfig (git-ignored). See Local.example.xcconfig.
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"

@@ -1,0 +1,145 @@
+name: Bexson
+
+options:
+  bundleIdPrefix: com.jasondebiak
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    exactVersion: 2.55.6
+
+targets:
+  Bexson:
+    type: application
+    platform: iOS
+    sources:
+      - path: Bexson
+      - path: Shared
+    dependencies:
+      - target: BexsonShare
+        embed: true
+      - package: Supabase
+        product: Supabase
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jasondebiak.bexson
+        PRODUCT_NAME: Bexson
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_ENTITLEMENTS: Bexson/Bexson.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+    entitlements:
+      path: Bexson/Bexson.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+        com.apple.developer.weatherkit: true
+        com.apple.security.application-groups: [group.com.jasondebiak.bexson]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.jasondebiak.bexson.shared]
+    info:
+      path: Bexson/Info.plist
+      properties:
+        CFBundleDisplayName: Bexson
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+          UIImageRespectsSafeAreaInsets: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-Medium.ttf
+          - GeistMono-SemiBold.ttf
+        NSLocationWhenInUseUsageDescription: Bexson uses your location to show today's weather.
+        BexsonSupabaseURL: $(SUPABASE_URL)
+        BexsonSupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
+        BexsonBackendURL: $(BACKEND_URL)
+        BexsonAppGroup: group.com.jasondebiak.bexson
+        BexsonKeychainGroup: $(AppIdentifierPrefix)com.jasondebiak.bexson.shared
+
+  BexsonShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: BexsonShare
+      - path: Shared
+      - path: Bexson/Resources/Fonts
+        buildPhase: resources
+    dependencies:
+      - package: Supabase
+        product: Supabase
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jasondebiak.bexson.share
+        PRODUCT_NAME: BexsonShare
+        CODE_SIGN_ENTITLEMENTS: BexsonShare/BexsonShare.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        APPLICATION_EXTENSION_API_ONLY: YES
+    entitlements:
+      path: BexsonShare/BexsonShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.jasondebiak.bexson]
+        keychain-access-groups: [$(AppIdentifierPrefix)com.jasondebiak.bexson.shared]
+    info:
+      path: BexsonShare/Info.plist
+      properties:
+        CFBundleDisplayName: Bexson
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts:
+          - Geist-Regular.ttf
+          - Geist-Medium.ttf
+          - Geist-SemiBold.ttf
+          - GeistMono-Regular.ttf
+          - GeistMono-Medium.ttf
+          - GeistMono-SemiBold.ttf
+        BexsonSupabaseURL: $(SUPABASE_URL)
+        BexsonSupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
+        BexsonBackendURL: $(BACKEND_URL)
+        BexsonAppGroup: group.com.jasondebiak.bexson
+        BexsonKeychainGroup: $(AppIdentifierPrefix)com.jasondebiak.bexson.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsImageWithMaxCount: 5
+              NSExtensionActivationSupportsFileWithMaxCount: 5
+
+schemes:
+  Bexson:
+    build:
+      targets:
+        Bexson: all
+        BexsonShare: all
+    run:
+      config: Debug
+    archive:
+      config: Release

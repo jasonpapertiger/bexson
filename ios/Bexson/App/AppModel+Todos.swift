@@ -1,0 +1,110 @@
+import Foundation
+import Supabase
+
+/// To-dos and lists. Changes apply locally first, then save.
+extension AppModel {
+    func todo(_ id: UUID) -> Todo? {
+        todos.first { $0.id == id }
+    }
+
+    /// Replaces a to-do locally and saves the whole row.
+    func save(_ todo: Todo) {
+        if let index = todos.firstIndex(where: { $0.id == todo.id }) {
+            todos[index] = todo
+        } else {
+            todos.append(todo)
+        }
+        persist(todo)
+    }
+
+    func toggleDone(_ todo: Todo) {
+        var updated = todo
+        updated.doneAt = todo.isDone ? nil : .now
+        updated.doneBy = todo.isDone ? nil : userID
+        save(updated)
+    }
+
+    /// A blank to-do at the top of a list (saved once it has a title).
+    func makeDraft(in listID: UUID) -> Todo {
+        let householdID = list(listID)?.householdID ?? householdID ?? UUID()
+        let topSort = (todos.filter { $0.listID == listID }.map(\.sort).min() ?? 0) - 1
+        return Todo(
+            id: UUID(), listID: listID, householdID: householdID, title: "", notes: "",
+            dueDate: nil, remindAt: nil, assigneeID: nil, aboutIDs: [], doneAt: nil,
+            doneBy: nil, sort: topSort, createdAt: .now
+        )
+    }
+
+    func duplicate(_ todo: Todo) -> Todo {
+        var copy = todo
+        copy.id = UUID()
+        copy.doneAt = nil
+        copy.doneBy = nil
+        copy.sort = todo.sort + 1
+        copy.createdAt = .now
+        save(copy)
+        return copy
+    }
+
+    func move(_ todo: Todo, to listID: UUID) {
+        var moved = todo
+        moved.listID = listID
+        save(moved)
+    }
+
+    func delete(_ todo: Todo) {
+        todos.removeAll { $0.id == todo.id }
+        guard let client else { return }
+        Task {
+            do {
+                try await client.from("todos").delete().eq("id", value: todo.id).execute()
+            } catch {
+                report(error, "Couldn't delete that to-do.")
+                todos.append(todo)
+            }
+        }
+    }
+
+    private func persist(_ todo: Todo) {
+        guard let client, !todo.title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        Task {
+            do {
+                try await client.from("todos").upsert(TodoWrite(todo)).execute()
+            } catch {
+                report(error, "Couldn't save that to-do. Check your connection.")
+            }
+        }
+    }
+
+    // MARK: - Lists
+
+    @discardableResult
+    func createList(name: String, color: ListColor, shared: Bool) async -> TodoList? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let shapes = ListShape.allCases
+        let shape = shapes[lists.count % shapes.count]
+        let sort = (lists.map(\.sort).max() ?? 0) + 1
+        guard let client, let householdID else {
+            let list = TodoList(id: UUID(), householdID: householdID ?? UUID(), name: trimmed, color: color.rawValue,
+                                shape: shape.rawValue, visibility: shared ? "shared" : "private",
+                                ownerID: userID ?? UUID(), sort: sort)
+            lists.append(list)
+            return list
+        }
+        do {
+            let list: TodoList = try await client.from("todo_lists")
+                .insert(NewTodoList(householdID: householdID, name: trimmed, color: color.rawValue,
+                                    shape: shape.rawValue, visibility: shared ? "shared" : "private", sort: sort))
+                .select()
+                .single()
+                .execute()
+                .value
+            lists.append(list)
+            return list
+        } catch {
+            report(error, "Couldn't create that list.")
+            return nil
+        }
+    }
+}

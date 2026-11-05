@@ -1,0 +1,8 @@
+// Copy to Local.xcconfig (git-ignored) and fill in.
+//   cp Config/Local.example.xcconfig Config/Local.xcconfig
+
+// Apple Developer Team ID (10 characters), from developer.apple.com → Membership.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Optional: point the app at a different backend.
+// BACKEND_URL = https:/$()/your-backend.vercel.app
