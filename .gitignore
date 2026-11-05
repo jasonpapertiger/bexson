@@ -6,3 +6,4 @@ node_modules/
 ios/*.xcodeproj/xcuserdata/
 DerivedData/
 build/
+.claude/
