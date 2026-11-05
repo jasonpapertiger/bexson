@@ -138,7 +138,6 @@ struct WeatherRow: View {
                 if isExpanded {
                     Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
                         ForEach(snapshot.checkpoints) { point in
-                            Hairline()   // outside a GridRow, so it spans the full width
                             CheckpointRow(point: point)
                         }
                         if snapshot.checkpoints.isEmpty {
@@ -149,8 +148,13 @@ struct WeatherRow: View {
                                 .padding(.vertical, 8)
                         }
                     }
-                    .padding(.top, 10)
-                    .transition(.opacity.combined(with: .move(edge: .top)))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.bxGroup, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .padding(.top, 12)
+                    // Fades in place while the card grows; never slides over the row above.
+                    .transition(.opacity)
                 }
             }
             .clipped()
