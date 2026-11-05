@@ -42,6 +42,8 @@ final class ChatModel {
     var pending: [PendingAttachment] = []
     var isSending = false
     var hasLoaded = false
+    /// A question card the user tapped to answer in their own words.
+    var replyingTo: MemoryQuestion?
 
     private var streamTask: Task<Void, Never>?
 
@@ -83,7 +85,13 @@ final class ChatModel {
         threadID = nil
         draft = ""
         pending = []
+        replyingTo = nil
         isSending = false
+    }
+
+    /// Starts a free-text reply to one of Bexson's questions.
+    func reply(to question: MemoryQuestion) {
+        replyingTo = question
     }
 
     // MARK: - Sending
@@ -103,7 +111,9 @@ final class ChatModel {
         items.append(Item(id: replyID, role: .assistant, text: "", date: .now, isStreaming: true))
 
         let request = BexsonAPI.ChatRequest(threadId: threadID, text: String(text.prefix(8000)),
-                                            attachments: attachments.isEmpty ? nil : Array(attachments.prefix(5)))
+                                            attachments: attachments.isEmpty ? nil : Array(attachments.prefix(5)),
+                                            replyToQuestionId: replyingTo?.id)
+        replyingTo = nil
         streamTask = Task { [weak self] in
             do {
                 for try await event in api.chat(request) {
@@ -144,6 +154,8 @@ final class ChatModel {
         case .question(let question):
             if !app.questions.contains(where: { $0.id == question.id }) { app.questions.append(question) }
             update(id) { $0.questionIDs.append(question.id) }
+        case .questionResolved(let questionID):
+            app.questions.removeAll { $0.id == questionID }
         case .refusal(let message):
             update(id) { item in
                 item.text = message

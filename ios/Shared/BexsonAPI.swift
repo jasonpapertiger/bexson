@@ -5,7 +5,7 @@ import Supabase
 //
 // Everything the app sends to or reads from the Vercel backend lives in this file.
 //
-//   POST /api/chat                   {threadId?, text, attachments?, deep?} → text/event-stream
+//   POST /api/chat                   {threadId?, text, attachments?, deep?, replyToQuestionId?} → text/event-stream
 //                                    events: notice, delta, citation, card, memory_update,
 //                                    question, refusal, error, done
 //   POST /api/questions/{id}/resolve {choice: <option id>} → {question, memoryUpdates, questions, skipped}
@@ -29,6 +29,8 @@ struct BexsonAPI: Sendable {
         var text: String
         var attachments: [Attachment]?
         var deep: Bool?
+        /// Set when the user is answering one of Bexson's questions in their own words.
+        var replyToQuestionId: UUID?
     }
 
     /// {kind: "photo"|"pdf", storagePath} or {kind: "link", url}. Max 5 per message.
@@ -126,6 +128,8 @@ struct BexsonAPI: Sendable {
         case todoCard(TodoCard)
         case memoryUpdate(MemoryUpdate)
         case question(Question)
+        /// The question this message replied to is now closed.
+        case questionResolved(UUID)
         /// Discard the streamed text and show this instead.
         case refusal(String)
         /// The stream ends without `done`.
@@ -323,6 +327,9 @@ struct BexsonAPI: Sendable {
             return (try? decoder.decode(MemoryUpdate.self, from: data)).map { .memoryUpdate($0) }
         case "question":
             return (try? decoder.decode(Question.self, from: data)).map { .question($0) }
+        case "question_resolved":
+            struct Resolved: Decodable { let id: UUID }
+            return (try? decoder.decode(Resolved.self, from: data)).map { .questionResolved($0.id) }
         case "refusal":
             struct Refusal: Decodable { let message: String }
             return .refusal((try? decoder.decode(Refusal.self, from: data))?.message ?? "I can't help with that one.")

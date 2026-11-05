@@ -37,6 +37,10 @@ struct ChatView: View {
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)
         }
+        .onChange(of: chat.replyingTo?.id, initial: true) { _, id in
+            // Next run loop, so the tap that started the reply can't immediately close the keyboard.
+            if id != nil { Task { @MainActor in composerFocused = true } }
+        }
         .task {
             if let draft = router.chatDraft {
                 chat.draft = draft
@@ -358,8 +362,13 @@ private struct QuestionsList: View {
 /// "Which is right?" / "Okay to save?" card with option buttons.
 struct QuestionCard: View {
     @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
     let question: MemoryQuestion
+    var chat: ChatModel = .shared
     @State private var isResolving = false
+    /// Horizontal drag; a left swipe past the threshold slides the card away and dismisses it.
+    @State private var dragX: CGFloat = 0
+    @State private var isSwipingAway = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -403,8 +412,47 @@ struct QuestionCard: View {
         .background(Color.bxSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .bxPill(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
         .bxCardLift()
-        .opacity(isResolving ? 0.6 : 1)
+        .opacity(isSwipingAway ? 1 : (isResolving ? 0.6 : 1))
+        .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        // Tapping the card (not a button) answers it in Chat, in your own words.
+        .onTapGesture { replyInChat() }
+        .offset(x: dragX)
+        .opacity(1 - min(0.6, Double(-dragX) / 600))
+        .simultaneousGesture(swipeToDismiss)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Reply in Chat") { replyInChat() }
+        .accessibilityAction(named: "Dismiss") { answer("dismiss") }
+    }
+
+    private var swipeToDismiss: some Gesture {
+        DragGesture(minimumDistance: 16)
+            .onChanged { value in
+                guard !isResolving, !isSwipingAway else { return }
+                let dx = value.translation.width, dy = value.translation.height
+                guard abs(dx) > abs(dy) else { return }
+                // Left only; a little rubber band to the right.
+                dragX = dx < 0 ? dx : dx / 6
+            }
+            .onEnded { value in
+                guard !isResolving, !isSwipingAway else { return }
+                let farEnough = value.translation.width < -110 || value.predictedEndTranslation.width < -260
+                if farEnough && abs(value.translation.width) > abs(value.translation.height) {
+                    isSwipingAway = true
+                    withAnimation(.easeIn(duration: 0.22)) { dragX = -520 }
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(220))
+                        answer("dismiss")
+                    }
+                } else {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { dragX = 0 }
+                }
+            }
+    }
+
+    private func replyInChat() {
+        guard !isResolving, !isSwipingAway else { return }
+        chat.reply(to: question)
+        router.go(.chat)
     }
 
     /// "Don't save" / "Not now" are covered by the × so the answers fit on one line.
@@ -435,6 +483,29 @@ private struct Composer: View {
     var body: some View {
         @Bindable var chat = chat
         VStack(alignment: .leading, spacing: 8) {
+            if let question = chat.replyingTo {
+                HStack(alignment: .top, spacing: 8) {
+                    Rectangle().fill(Color.bxAccent).frame(width: 2).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Replying to Bexson's question")
+                            .bxType(.meta).foregroundStyle(Color.bxMuted)
+                        Text(question.prompt)
+                            .font(.geist(14, relativeTo: .footnote))
+                            .foregroundStyle(Color.bxInk72)
+                            .lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    Button { chat.replyingTo = nil } label: {
+                        Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(Color.bxMuted)
+                            .frame(width: 28, height: 28).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Stop replying to this question")
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
             if !chat.pending.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(spacing: 6) {

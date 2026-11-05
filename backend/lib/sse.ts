@@ -5,6 +5,7 @@ export type SseEventName =
   | "citation"
   | "card"
   | "memory_update"
+  | "question_resolved"
   | "question"
   | "notice"
   | "refusal"

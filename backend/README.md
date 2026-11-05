@@ -174,6 +174,7 @@ Request:
 - `attachments`: optional, max 5. Upload files first to the private `memory-files` bucket at
   `<household_id>/<your auth user id>/<filename>`. Photos: jpeg/png/gif/webp ≤ 5 MB. PDFs ≤ 20 MB.
 - `deep`: optional; `true` = "Think it through" (uses Opus).
+- `replyToQuestionId`: optional; the user tapped a question card and is answering it in their own words. Bexson saves what the reply settles, then closes the question (`status: "resolved"`, `resolution.choice: "reply"`) and sends `question_resolved`.
 
 Auth and body errors return JSON errors (above). Otherwise the response is `200` with
 `Content-Type: text/event-stream`. Each event is:
@@ -188,12 +189,13 @@ data: <one line of JSON>
 
 | Event | `data` | Notes |
 |---|---|---|
-| `notice` | `{ "kind": "budget_warning" \| "budget_limit" \| "attachment_failed", "message": string }` | Show as a quiet line. Can arrive before any text. |
+| `notice` | `{ "kind": "budget_warning" \| "budget_limit" \| "attachment_failed" \| "question_closed", "message": string }` | Show as a quiet line. Can arrive before any text. |
 | `delta` | `{ "text": string }` | Append to the reply. Contains `[F12]` markers. |
 | `citation` | Citation | Sent the first time a marker appears. |
 | `card` | Todo card | A created to-do. |
 | `memory_update` | MemoryUpdate | A fact was saved. |
 | `question` | Question | Bexson needs an answer (sensitive / conflict). |
+| `question_resolved` | `{ "id": "uuid" }` | The question in `replyToQuestionId` was closed by this reply. Remove its card. |
 | `refusal` | `{ "message": "I can't help with that one." }` | **Discard all `delta` text received so far** and show `message` instead. |
 | `error` | `{ "code": string, "message": string }` | Something failed mid-stream. The stream then ends without `done`. |
 | `done` | `{ "messageId": "uuid", "threadId": "uuid", "model": "claude-sonnet-5-5" }` | Last event. `messageId` is the saved assistant `chat_messages` row. |
@@ -228,7 +230,7 @@ Response `200`:
 
 ### `POST /api/questions/:id/resolve`
 
-Request: `{ "choice": "<one of the question's option ids>" }`
+Request: `{ "choice": "<one of the question's option ids, or \"dismiss\">" }`. `dismiss` works on any question: nothing new is saved and current facts stay as they are.
 
 Response `200`:
 ```json
