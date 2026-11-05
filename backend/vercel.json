@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/chat.ts": { "maxDuration": 120 },
+    "api/capture.ts": { "maxDuration": 60 },
+    "api/questions/**/*.ts": { "maxDuration": 30 },
+    "api/usage.ts": { "maxDuration": 10 },
+    "api/cron/*.ts": { "maxDuration": 60 }
+  }
+}
