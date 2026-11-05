@@ -375,17 +375,25 @@ struct QuestionCard: View {
             if let source = question.sourceLine {
                 Text(source).bxType(.meta).foregroundStyle(Color.bxMuted)
             }
-            FlowRow(spacing: 6) {
-                ForEach(Array(question.options.enumerated()), id: \.element.id) { index, option in
-                    OptionButton(title: option.label, primary: index == 0) {
-                        isResolving = true
-                        Task {
-                            await model.resolve(question, choice: option.id)
-                            isResolving = false
-                        }
+            HStack(alignment: .top, spacing: 6) {
+                FlowRow(spacing: 6) {
+                    ForEach(Array(question.options.enumerated()), id: \.element.id) { index, option in
+                        OptionButton(title: option.label, primary: index == 0) { answer(option.id) }
+                            .disabled(isResolving)
                     }
-                    .disabled(isResolving)
                 }
+                Spacer(minLength: 0)
+                Button { answer("dismiss") } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(Color.bxMuted)
+                        .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(isResolving)
+                .accessibilityLabel("Dismiss")
+                .accessibilityHint("Keeps what Bexson already knows and saves nothing new")
             }
             .padding(.top, 2)
         }
@@ -397,6 +405,14 @@ struct QuestionCard: View {
         .bxCardLift()
         .opacity(isResolving ? 0.6 : 1)
         .accessibilityElement(children: .contain)
+    }
+
+    private func answer(_ choice: String) {
+        isResolving = true
+        Task {
+            await model.resolve(question, choice: choice)
+            isResolving = false
+        }
     }
 }
 

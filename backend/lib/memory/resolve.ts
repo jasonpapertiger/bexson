@@ -12,6 +12,9 @@ export const WEEKLY_REVIEW_OPTIONS = [
   { id: "dismiss", label: "Not now" },
 ];
 
+/** Any open question can be dismissed: nothing new is saved and current facts stay as they are. */
+export const DISMISS_CHOICE = "dismiss";
+
 export interface ResolveResult extends MemoryOutcome {
   question: QuestionRow;
 }
@@ -28,7 +31,7 @@ export async function resolveQuestion(
   if (!found) throw new HttpError(404, "not_found", "That question is gone.");
   const question = found as QuestionRow;
   if (question.status !== "open") throw new HttpError(409, "already_resolved", "That question was already answered.");
-  if (!question.options.some((o) => o.id === choice)) {
+  if (choice !== DISMISS_CHOICE && !question.options.some((o) => o.id === choice)) {
     throw new HttpError(400, "bad_choice", "Pick one of the options.");
   }
 
@@ -67,6 +70,8 @@ async function applyChoice(
   question: QuestionRow,
   choice: string,
 ): Promise<MemoryOutcome> {
+  // Dismissed: keep what was already current; a pending new version stays pending (unused).
+  if (choice === DISMISS_CHOICE) return emptyOutcome();
   switch (question.kind) {
     case "sensitive_confirm": {
       if (choice === "skip") return emptyOutcome();
