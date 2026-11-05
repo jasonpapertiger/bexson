@@ -183,6 +183,9 @@ private struct BexsonMessage: View {
 
             ForEach(item.todoIDs.filter { !item.undoneTodoIDs.contains($0) && model.todo($0) != nil }, id: \.self) { todoID in
                 ChatTodoCard(todoID: todoID)
+                    // Same outer edges as the user's message cards.
+                    .padding(.horizontal, -12)
+                    .padding(.bottom, 4)
                 MutedActionLine(text: "To-do added", action: "Undo") {
                     chat.undoTodo(todoID, in: item.id, app: model)
                 }

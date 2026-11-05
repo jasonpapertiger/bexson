@@ -222,10 +222,10 @@ struct TodoCard: View {
                 .transition(.opacity)
             }
         }
-        .padding(.top, inChat ? 4 : 10)
-        .padding(.leading, inChat ? 4 : 14)
-        .padding(.trailing, inChat ? 12 : 14)
-        .padding(.bottom, inChat ? 10 : 14)
+        .padding(.top, inChat ? 8 : 10)
+        .padding(.leading, 14)
+        .padding(.trailing, 14)
+        .padding(.bottom, inChat ? 12 : 14)
         .background(Color.bxSurface, in: RoundedRectangle(cornerRadius: inChat ? 16 : Radius.card, style: .continuous))
         .bxPill(RoundedRectangle(cornerRadius: inChat ? 16 : Radius.card, style: .continuous))
         .shadow(color: .bxCardShadow, radius: inChat ? 12 : 16, y: inChat ? 8 : 12)
