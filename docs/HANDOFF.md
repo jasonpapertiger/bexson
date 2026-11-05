@@ -1,6 +1,6 @@
 # Handoff: where the build stands
 
-Last updated: Nov 4, 2026
+Last updated: Nov 5, 2026
 
 ## Done
 - Plan approved: `docs/PLAN.md`. Setup list: `docs/SETUP.md`.
@@ -17,6 +17,13 @@ Last updated: Nov 4, 2026
 - Today: greeting card (weather icon + temp + WQXR pill in top bar), compact one-line events (past hidden, all-day first, "View more"), to-dos section.
 - Type: Geist + Geist Mono; 400/500, 600 only for next/urgent. US 12-hour times, relative dates (Yesterday / Today / Tomorrow / Nov 20), sentence case.
 - Colors: Quiet Light UI tokens; orange accent #F05A28 (ink labels), yellow #E3C042 for "Today" (star icon).
+
+## Backend deploy (Nov 5)
+- Live at **https://bexson.vercel.app** (Vercel project `bexson`, team papertiger-agency). Not linked to GitHub: deploy from `backend/` with `npx vercel deploy --prod --yes --scope papertiger-agency`.
+- Env: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY (prod+preview); ANTHROPIC_API_KEY, SUPABASE_SERVICE_ROLE_KEY, CRON_SHARED_SECRET (prod, sensitive). Jason entered the two secrets himself.
+- Deployment Protection: Standard (production domain open; every route requires a Supabase JWT; per-deploy URLs behind Vercel login).
+- Embed Edge Function deployed (JWT required). Unused duplicate project `bexson-backend` can be deleted.
+- Not yet checked: an authenticated chat call (needs a real sign-in).
 
 ## Blocked on Jason
 1. Accept the Xcode license: `sudo xcodebuild -license accept` (then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`).

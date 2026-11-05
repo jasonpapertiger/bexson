@@ -7,7 +7,6 @@ Every Claude call happens here. The iOS app never holds an Anthropic key or a Su
 npm install
 npm run typecheck   # tsc --noEmit
 npm test            # vitest (pure logic: cost, budget, SSRF, citations, memory rules)
-npm run build       # same as typecheck; Vercel compiles the functions itself
 ```
 
 ## Environment variables
