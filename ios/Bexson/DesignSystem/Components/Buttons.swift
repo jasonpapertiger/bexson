@@ -2,28 +2,22 @@ import SwiftUI
 
 // MARK: - Chat button
 
-/// Floating orange pill, ink label, top-left corner pointed (radius 2), lower right.
+/// Floating orange button with a chat icon, top-left corner pointed (radius 2), lower right.
 struct ChatButton: View {
     let action: () -> Void
 
     static let shape = UnevenRoundedRectangle(
-        topLeadingRadius: 2, bottomLeadingRadius: 27, bottomTrailingRadius: 27, topTrailingRadius: 27,
+        topLeadingRadius: 2, bottomLeadingRadius: 28, bottomTrailingRadius: 28, topTrailingRadius: 28,
         style: .continuous
     )
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: "bubble.left.fill")
-                    .font(.system(size: 18, weight: .regular))
-                    .accessibilityHidden(true)
-                Text("Chat")
-                    .font(.geist(17, .medium, relativeTo: .headline))
-            }
+            Image(systemName: "bubble.left.fill")
+                .font(.system(size: 22, weight: .regular))
+                .accessibilityHidden(true)
             .foregroundStyle(Color.bxOnAccent)
-            .padding(.leading, 18)
-            .padding(.trailing, 22)
-            .frame(minHeight: 54)
+            .frame(width: 56, height: 56)
             .background(Color.bxAccent, in: Self.shape)
             .contentShape(Self.shape)
             .bxFloat()
