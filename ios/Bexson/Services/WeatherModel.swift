@@ -103,6 +103,14 @@ final class WeatherModel {
         return nil
     }
 
+    /// Fills the shared model with sample weather (DEBUG demo mode).
+    func useSample() {
+        let sample = WeatherModel.preview()
+        snapshot = sample.snapshot
+        state = .loaded
+        lastLoad = .distantFuture
+    }
+
     static func preview() -> WeatherModel {
         let model = WeatherModel()
         model.snapshot = Snapshot(temperature: "52°", symbolName: "cloud.sun.fill", summary: "Partly cloudy, rain after 4 pm",

@@ -254,7 +254,13 @@ struct MemoryFact: Identifiable, Codable, Hashable, Sendable {
 
     /// "From Chat · Oct 14"
     var sourceLine: String {
-        var parts = ["From \(source?.label ?? "Bexson")"]
+        let origin: String
+        if let title = source?.title, !title.isEmpty {
+            origin = title
+        } else {
+            origin = "From \(source?.label ?? "Bexson")"
+        }
+        var parts = [origin]
         if let date = source?.createdAt ?? createdAt { parts.append(DateText.relativeDay(date)) }
         return parts.joined(separator: " · ")
     }
@@ -279,65 +285,8 @@ struct NewFactVersion: Encodable, Sendable {
     }
 }
 
-struct MemoryQuestion: Identifiable, Codable, Hashable, Sendable {
-    var id: UUID
-    var kind: String
-    var status: String
-    var prompt: String
-    var options: [String]
-    var payload: [String: AnyJSON]?
-    var createdAt: Date?
-
-    enum CodingKeys: String, CodingKey {
-        case id, kind, status, prompt, options, payload
-        case createdAt = "created_at"
-    }
-
-    init(id: UUID, kind: String, status: String = "open", prompt: String, options: [String],
-         payload: [String: AnyJSON]? = nil, createdAt: Date? = .now) {
-        self.id = id
-        self.kind = kind
-        self.status = status
-        self.prompt = prompt
-        self.options = options
-        self.payload = payload
-        self.createdAt = createdAt
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(UUID.self, forKey: .id)
-        kind = try c.decode(String.self, forKey: .kind)
-        status = (try? c.decode(String.self, forKey: .status)) ?? "open"
-        prompt = try c.decode(String.self, forKey: .prompt)
-        payload = try? c.decodeIfPresent([String: AnyJSON].self, forKey: .payload)
-        createdAt = try? c.decodeIfPresent(Date.self, forKey: .createdAt)
-        // options: ["A", "B"] or [{"label": "A"}, …]
-        if let strings = try? c.decode([String].self, forKey: .options) {
-            options = strings
-        } else if let objects = try? c.decode([[String: AnyJSON]].self, forKey: .options) {
-            options = objects.compactMap { $0["label"]?.stringValue ?? $0["text"]?.stringValue }
-        } else {
-            options = []
-        }
-    }
-
-    /// "Which is right?", "Okay to save?", …
-    var heading: String {
-        switch kind {
-        case "conflict": "Which is right?"
-        case "sensitive_confirm": "Okay to save?"
-        case "uncertain": "Is this right?"
-        case "weekly_review": "This week"
-        default: "Question"
-        }
-    }
-
-    /// Source line from the payload, if the backend provides one.
-    var sourceLine: String? {
-        payload?["source"]?.stringValue ?? payload?["source_label"]?.stringValue
-    }
-}
+/// A memory_questions row (shape shared with the backend).
+typealias MemoryQuestion = BexsonAPI.Question
 
 // MARK: - Chat
 
@@ -370,16 +319,15 @@ struct ChatMessageRow: Identifiable, Decodable, Sendable {
 
     private struct StoredCitation: Decodable {
         var n: Int
+        var id: String?
         var label: String?
         var date: String?
         var fact_id: UUID?
         var source_id: UUID?
-        var factId: UUID?
-        var sourceId: UUID?
     }
 
     private struct StoredCard: Decodable {
-        var type: String
+        var type: String?
         var id: UUID?
     }
 
@@ -397,10 +345,10 @@ struct ChatMessageRow: Identifiable, Decodable, Sendable {
         createdAt = try? c.decodeIfPresent(Date.self, forKey: .createdAt)
         let stored = (try? c.decode([StoredCitation].self, forKey: .citations)) ?? []
         citations = stored.map {
-            BexsonAPI.Citation(n: $0.n, label: $0.label ?? "Source", date: $0.date,
-                               factId: $0.fact_id ?? $0.factId, sourceId: $0.source_id ?? $0.sourceId)
+            BexsonAPI.Citation(n: $0.n, id: $0.id, factId: $0.fact_id, sourceId: $0.source_id,
+                               label: $0.label ?? "Source", date: $0.date)
         }
-        todoIDs = ((try? c.decode([StoredCard].self, forKey: .cards)) ?? []).filter { $0.type == "todo" }.compactMap(\.id)
+        todoIDs = ((try? c.decode([StoredCard].self, forKey: .cards)) ?? []).filter { ($0.type ?? "todo") == "todo" }.compactMap(\.id)
         memoryUpdates = ((try? c.decode([StoredUpdate].self, forKey: .memoryUpdates)) ?? []).compactMap { update in
             guard let id = update.fact_id ?? update.factId else { return nil }
             return BexsonAPI.MemoryUpdate(factId: id, statement: update.statement)

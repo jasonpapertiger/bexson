@@ -17,6 +17,33 @@ extension AppModel {
         persist(todo)
     }
 
+    /// Live edit (typing): updates now, saves after a short pause.
+    func edit(_ todo: Todo) {
+        if let index = todos.firstIndex(where: { $0.id == todo.id }) {
+            todos[index] = todo
+        } else {
+            todos.append(todo)
+        }
+        pendingSaves[todo.id]?.cancel()
+        pendingSaves[todo.id] = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled else { return }
+            self?.persist(todo)
+        }
+    }
+
+    /// Saves any pending edit now (when a card closes).
+    func commit(_ id: UUID) {
+        pendingSaves[id]?.cancel()
+        pendingSaves[id] = nil
+        guard let todo = todo(id) else { return }
+        if todo.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            todos.removeAll { $0.id == id }
+        } else {
+            persist(todo)
+        }
+    }
+
     func toggleDone(_ todo: Todo) {
         var updated = todo
         updated.doneAt = todo.isDone ? nil : .now
@@ -66,6 +93,7 @@ extension AppModel {
     }
 
     private func persist(_ todo: Todo) {
+        pendingSaves[todo.id]?.cancel()
         guard let client, !todo.title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         Task {
             do {

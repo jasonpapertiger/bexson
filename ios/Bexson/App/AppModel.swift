@@ -31,6 +31,9 @@ final class AppModel {
     var isLoading = false
     var errorMessage: String?
 
+    /// Debounced saves while a to-do is being typed into.
+    @ObservationIgnored var pendingSaves: [UUID: Task<Void, Never>] = [:]
+
     init(client: SupabaseClient?) {
         self.client = client
         self.authState = client == nil ? .signedIn : .loading
@@ -164,7 +167,7 @@ final class AppModel {
             async let lists: [TodoList] = client.from("todo_lists").select().order("sort").execute().value
             async let todos: [Todo] = client.from("todos").select().order("sort").execute().value
             async let questions: [MemoryQuestion] = client.from("memory_questions")
-                .select("id,kind,status,prompt,options,payload,created_at")
+                .select("id,kind,status,prompt,options,fact_ids,payload,created_at")
                 .eq("status", value: "open")
                 .order("created_at")
                 .execute().value
@@ -183,7 +186,7 @@ final class AppModel {
     func refreshQuestions() async {
         guard let client else { return }
         if let rows: [MemoryQuestion] = try? await client.from("memory_questions")
-            .select("id,kind,status,prompt,options,payload,created_at")
+            .select("id,kind,status,prompt,options,fact_ids,payload,created_at")
             .eq("status", value: "open")
             .order("created_at")
             .execute().value {

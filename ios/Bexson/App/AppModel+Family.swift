@@ -119,37 +119,60 @@ extension AppModel {
 
     // MARK: - Questions
 
-    func resolve(_ question: MemoryQuestion, choice: String) async {
+    /// Answers one of Bexson's questions. Returns follow-up questions (e.g. a conflict
+    /// surfaced by confirming a sensitive fact), which are added to the open list.
+    @discardableResult
+    func resolve(_ question: MemoryQuestion, choice: String) async -> BexsonAPI.ResolveResult? {
         let previous = questions
         questions.removeAll { $0.id == question.id }
-        guard let api else { return }
+        guard let api else { return nil }
         do {
-            try await api.resolveQuestion(id: question.id, choice: choice)
+            let result = try await api.resolveQuestion(id: question.id, choice: choice)
+            for follow in result.questions where follow.status == "open" && !questions.contains(where: { $0.id == follow.id }) {
+                questions.append(follow)
+            }
+            return result
+        } catch let error as BexsonAPI.APIError where error.code == "already_resolved" {
+            await refreshQuestions()
+            report(error, "That one was already answered.")
+            return nil
         } catch {
             questions = previous
-            report(error, "Bexson couldn't save that answer. Try again in a moment.")
+            report(error, error.localizedDescription)
+            return nil
         }
+    }
+
+    /// Undo for "Memory updated": a direct update (RLS allows it).
+    func undoMemoryUpdate(_ factID: UUID) async {
+        do { try await forget(factID) } catch { report(error, "Couldn't undo that.") }
+    }
+
+    /// Undo for a to-do Bexson created in Chat: delete the row.
+    func undoCreatedTodo(_ id: UUID) {
+        if let todo = todo(id) { delete(todo) }
     }
 
     // MARK: - Usage
 
     /// This month's AI spend. Uses the backend, falling back to the usage ledger directly.
     func usageThisMonth() async throws -> BexsonAPI.Usage {
-        guard let client else { return BexsonAPI.Usage(spentUSD: 6.42, limitUSD: 30, warnRatio: 0.8) }
+        guard let client else { return BexsonAPI.Usage(totalUsd: 6.42, limitUsd: 30, warnRatio: 0.8) }
         if let usage = try? await api?.usage() { return usage }
 
         struct UsageRow: Decodable { let cost_usd: Double }
         struct BudgetRow: Decodable { let monthly_limit_usd: Double; let warn_ratio: Double }
-        let calendar = Calendar.current
-        let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: .now)) ?? .now
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let monthStart = utc.date(from: utc.dateComponents([.year, .month], from: .now)) ?? .now
         let rows: [UsageRow] = try await client.from("ai_usage")
             .select("cost_usd")
             .gte("created_at", value: monthStart.ISO8601Format())
             .execute().value
         let budget: [BudgetRow] = (try? await client.from("ai_budget").select("monthly_limit_usd,warn_ratio").limit(1).execute().value) ?? []
         return BexsonAPI.Usage(
-            spentUSD: rows.reduce(0) { $0 + $1.cost_usd },
-            limitUSD: budget.first?.monthly_limit_usd ?? 30,
+            totalUsd: rows.reduce(0) { $0 + $1.cost_usd },
+            limitUsd: budget.first?.monthly_limit_usd ?? 30,
             warnRatio: budget.first?.warn_ratio ?? 0.8
         )
     }

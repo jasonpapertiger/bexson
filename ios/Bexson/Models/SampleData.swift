@@ -68,11 +68,11 @@ enum SampleData {
     static let questions: [MemoryQuestion] = [
         MemoryQuestion(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000C1")!, kind: "conflict",
                        prompt: "Theo's soccer practice is on Wednesdays at 3:30, but an older note says Tuesdays at 4.",
-                       options: ["Wednesdays 3:30", "Tuesdays 4", "Both, different seasons"],
+                       options: [.init(id: "f1", label: "Wednesdays 3:30"), .init(id: "f2", label: "Tuesdays 4")],
                        payload: ["source": .string("From today's calendar · Note from Sam, Sep 2")]),
         MemoryQuestion(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000C2")!, kind: "sensitive_confirm",
                        prompt: "Jason has physical therapy on Monday mornings at 7. This looks personal, so I haven't saved it yet.",
-                       options: ["Save for me only", "Share with Sam", "Don't save"],
+                       options: [.init(id: "private", label: "Save for me only"), .init(id: "shared", label: "Share"), .init(id: "skip", label: "Don't save")],
                        payload: ["source": .string("From Chat · Today 9:12 am")]),
     ]
 

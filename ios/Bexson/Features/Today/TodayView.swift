@@ -96,6 +96,7 @@ struct GreetingCard: View {
                 }
 
                 WeatherRow(weather: weather)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 16)
                     .overlay(alignment: .top) { Hairline() }
                     .padding(.top, 16)
