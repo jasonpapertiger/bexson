@@ -11,6 +11,8 @@ struct ChatView: View {
     let mode: Mode
     var chat: ChatModel = .shared
 
+    @FocusState private var composerFocused: Bool
+
     var body: some View {
         VStack(spacing: 0) {
             TopBar(title: "Chat", onSidebar: { router.isSidebarOpen = true }) {
@@ -20,12 +22,18 @@ struct ChatView: View {
                 }
             }
 
-            switch mode {
-            case .thread: ThreadList(chat: chat)
-            case .questions: QuestionsList()
+            Group {
+                switch mode {
+                case .thread: ThreadList(chat: chat)
+                case .questions: QuestionsList()
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            // Tapping anywhere outside the message field closes the keyboard.
+            .simultaneousGesture(TapGesture().onEnded { composerFocused = false })
 
-            Composer(chat: chat)
+            Composer(chat: chat, focused: $composerFocused)
                 .padding(.horizontal, 12)
                 .padding(.bottom, 8)
         }
@@ -397,8 +405,7 @@ struct QuestionCard: View {
 private struct Composer: View {
     @Environment(AppModel.self) private var model
     let chat: ChatModel
-
-    @FocusState private var focused: Bool
+    var focused: FocusState<Bool>.Binding
     @State private var photoItem: PhotosPickerItem?
     @State private var showsPhotoPicker = false
     @State private var showsFileImporter = false
@@ -437,7 +444,7 @@ private struct Composer: View {
                 .lineSpacing(3)
                 .foregroundStyle(Color.bxInk)
                 .lineLimit(1...6)
-                .focused($focused)
+                .focused(focused)
                 .tint(.bxAccent)
 
             if dictationHint {
@@ -455,7 +462,7 @@ private struct Composer: View {
                 .accessibilityLabel("Attach a photo or PDF")
 
                 Button {
-                    focused = true
+                    focused.wrappedValue = true
                     dictationHint = true
                 } label: {
                     ComposerTool(title: "Dictate", systemImage: "mic")
@@ -508,7 +515,7 @@ private struct Composer: View {
     }
 
     private func send() {
-        focused = false
+        focused.wrappedValue = false
         dictationHint = false
         chat.send(app: model)
     }

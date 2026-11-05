@@ -21,8 +21,8 @@ Last updated: Nov 4, 2026
 ## Blocked on Jason
 1. Accept the Xcode license: `sudo xcodebuild -license accept` (then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`).
 2. Apple Developer Team ID.
-3. The two parent Apple ID emails (sign-in allowlist).
-4. Real family names and birthdates.
+3. The second parent's Apple ID email (Jason's is on the allowlist; household "Debiak" and his profile are in Supabase, not in the repo).
+4. Names and birthdates for the second parent and both kids.
 5. Anthropic API key (paste into Vercel env, not chat).
 6. Open question: move Apple Weather credit into a forecast sheet?
 
