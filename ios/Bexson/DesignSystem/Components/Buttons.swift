@@ -57,6 +57,32 @@ struct PlusButton: View {
     }
 }
 
+// MARK: - New chat button
+
+/// Surface pill with a compose icon and "New chat", top right in Chat.
+struct NewChatButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "square.and.pencil")
+                    .font(.system(size: 15, weight: .medium))
+                Text("New chat")
+                    .font(.geist(15, .medium, relativeTo: .subheadline))
+            }
+            .foregroundStyle(Color.bxInk)
+            .padding(.horizontal, 14)
+            .frame(height: Spacing.tapTarget)
+            .background(Color.bxSurface, in: Capsule())
+            .bxPill(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityHint("Starts a fresh conversation. Bexson still remembers everything.")
+    }
+}
+
 // MARK: - Sidebar button
 
 /// Surface circle with three lines (the middle one shorter), top left.

@@ -16,9 +16,11 @@ struct ChatView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar(title: "Chat", onSidebar: { router.isSidebarOpen = true }) {
-                PlusButton(label: "New chat") {
-                    chat.newChat()
-                    router.go(.chat)
+                if mode == .questions || !chat.items.isEmpty {
+                    NewChatButton {
+                        chat.newChat()
+                        router.go(.chat)
+                    }
                 }
             }
 
