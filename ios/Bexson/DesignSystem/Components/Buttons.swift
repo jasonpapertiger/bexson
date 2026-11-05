@@ -57,6 +57,22 @@ struct PlusButton: View {
     }
 }
 
+// MARK: - More button
+
+/// Surface circle with "•••", for a page's options menu. Use as a Menu label.
+struct MoreButtonLabel: View {
+    var body: some View {
+        Image(systemName: "ellipsis")
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(Color.bxInk)
+            .frame(width: 40, height: 40)
+            .background(Color.bxSurface, in: Circle())
+            .bxPill(Circle())
+            .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+            .contentShape(Circle())
+    }
+}
+
 // MARK: - Back button
 
 /// Surface circle with a chevron, top left. Goes back one page (to Home from the first page).

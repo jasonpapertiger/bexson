@@ -25,7 +25,13 @@ struct BexsonApp: App {
             WeatherModel.shared.useSample()
             ChatModel.shared.items = ChatModel.preview().items
             ChatModel.shared.hasLoaded = true
-            return .preview()
+            let model = AppModel.preview()
+            // `-BexsonNoLists YES`: empty state for lists.
+            if UserDefaults.standard.bool(forKey: "BexsonNoLists") {
+                model.lists = []
+                model.todos = []
+            }
+            return model
         }
         #endif
         return AppModel(client: SupabaseProvider.client)

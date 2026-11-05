@@ -59,6 +59,9 @@ struct MainShell: View {
                     ChatButton { router.openChat() }
                         .padding(.trailing, 16)
                         .padding(.bottom, 12)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        // Stays at the bottom instead of riding up on the keyboard.
+                        .ignoresSafeArea(.keyboard)
                         .transition(.opacity)
                         .zIndex(1000)
                 }

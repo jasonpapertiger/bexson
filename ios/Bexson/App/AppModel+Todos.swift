@@ -135,4 +135,55 @@ extension AppModel {
             return nil
         }
     }
+
+    /// Renames a list (either parent can rename a list they can see).
+    func renameList(_ id: UUID, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let index = lists.firstIndex(where: { $0.id == id }),
+              lists[index].name != trimmed else { return }
+        let previous = lists[index].name
+        lists[index].name = trimmed
+        guard let client else { return }
+        Task {
+            do {
+                try await client.from("todo_lists").update(["name": trimmed]).eq("id", value: id).execute()
+            } catch {
+                if let i = lists.firstIndex(where: { $0.id == id }) { lists[i].name = previous }
+                report(error, "Couldn't rename that list.")
+            }
+        }
+    }
+
+    /// Deletes a list and its to-dos (the database cascades).
+    func deleteList(_ id: UUID) async -> Bool {
+        let previousLists = lists, previousTodos = todos
+        lists.removeAll { $0.id == id }
+        todos.removeAll { $0.listID == id }
+        guard let client else { return true }
+        do {
+            try await client.from("todo_lists").delete().eq("id", value: id).execute()
+            return true
+        } catch {
+            lists = previousLists
+            todos = previousTodos
+            report(error, "Couldn't delete that list.")
+            return false
+        }
+    }
+
+    /// Changes a list's color.
+    func recolorList(_ id: UUID, to color: ListColor) {
+        guard let index = lists.firstIndex(where: { $0.id == id }), lists[index].color != color.rawValue else { return }
+        let previous = lists[index].color
+        lists[index].color = color.rawValue
+        guard let client else { return }
+        Task {
+            do {
+                try await client.from("todo_lists").update(["color": color.rawValue]).eq("id", value: id).execute()
+            } catch {
+                if let i = lists.firstIndex(where: { $0.id == id }) { lists[i].color = previous }
+                report(error, "Couldn't change that list's color.")
+            }
+        }
+    }
 }

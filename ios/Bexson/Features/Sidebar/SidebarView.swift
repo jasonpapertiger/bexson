@@ -11,6 +11,8 @@ struct SidebarView: View {
     @State private var newListColor: ListColor = .purple
     @State private var newListShared = true
     @FocusState private var newListFocused: Bool
+    @State private var showsAddMenu = false
+    @AppStorage("home.familyCollapsed") private var familyCollapsed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -27,8 +29,11 @@ struct SidebarView: View {
                         newListOptions
                         compactFamilyLink
                     } else {
-                        SidebarLabel("Family")
-                        familyGroup
+                        CollapsibleLabel(title: "Family", isCollapsed: $familyCollapsed)
+                        if !familyCollapsed {
+                            familyGroup
+                                .transition(.opacity.combined(with: .move(edge: .top)))
+                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -37,8 +42,64 @@ struct SidebarView: View {
             }
             .scrollIndicators(.hidden)
         }
+        .overlay(alignment: .topTrailing) { addMenuLayer }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Home")
+    }
+
+    // MARK: + menu
+
+    @ViewBuilder
+    private var addMenuLayer: some View {
+        if showsAddMenu {
+            ZStack(alignment: .topTrailing) {
+                Color.bxSheetScrim
+                    .ignoresSafeArea()
+                    .onTapGesture { closeAddMenu() }
+                    .accessibilityLabel("Close menu")
+                    .accessibilityAddTraits(.isButton)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    AddMenuItem(icon: "checkmark.circle", title: "New to-do",
+                                detail: "Add a to-do to \(model.lists.first?.name ?? "a list").") {
+                        closeAddMenu()
+                        guard let list = model.lists.first else { return }
+                        router.newTodoInList = list.id
+                        router.go(.list(list.id))
+                    }
+                    .disabled(model.lists.isEmpty)
+                    AddMenuItem(icon: "list.bullet", title: "New list",
+                                detail: "Group to-dos for something like Groceries or School.") {
+                        closeAddMenu()
+                        startNewList()
+                    }
+                    AddMenuItem(icon: "calendar.badge.plus", title: "New event",
+                                detail: "Calendars connect in the next update.") {}
+                        .disabled(true)
+                }
+                .padding(.vertical, 8)
+                .frame(width: 300)
+                .background(Color.bxSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                .bxPill(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+                .shadow(color: .bxCardShadow, radius: 20, y: 12)
+                .padding(.top, 58)
+                .padding(.trailing, 16)
+                .transition(.scale(scale: 0.92, anchor: .topTrailing).combined(with: .opacity))
+            }
+            .transition(.opacity)
+        }
+    }
+
+    private func closeAddMenu() {
+        withAnimation(Motion.sheet) { showsAddMenu = false }
+    }
+
+    private func startNewList() {
+        withAnimation(Motion.sheet) {
+            isCreatingList = true
+            newListName = ""
+        }
+        newListFocused = true
     }
 
     // MARK: Header
@@ -60,12 +121,13 @@ struct SidebarView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Settings")
-            PlusButton(label: isCreatingList ? "Cancel new list" : "New list") {
-                withAnimation(Motion.sheet) {
-                    isCreatingList.toggle()
-                    newListName = ""
+            PlusButton(label: isCreatingList ? "Cancel new list" : "Add") {
+                if isCreatingList {
+                    withAnimation(Motion.sheet) { isCreatingList = false; newListName = "" }
+                    newListFocused = false
+                } else {
+                    withAnimation(Motion.sheet) { showsAddMenu.toggle() }
                 }
-                newListFocused = isCreatingList
             }
         }
         .padding(.leading, 20)
@@ -145,11 +207,31 @@ struct SidebarView: View {
                 .background(Color.bxSurface)
             }
             if model.lists.isEmpty && !isCreatingList {
-                Text("No lists yet")
-                    .font(.geist(15, relativeTo: .subheadline))
-                    .foregroundStyle(Color.bxMuted)
-                    .padding(.horizontal, 14)
-                    .frame(minHeight: 44)
+                Button(action: startNewList) {
+                    VStack(spacing: 8) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(Color.bxOnAccent)
+                            .frame(width: 36, height: 36)
+                            .background(Color.bxAccent, in: Circle())
+                        Text("Add your first list")
+                            .font(.geist(17, .medium, relativeTo: .body))
+                            .foregroundStyle(Color.bxInk)
+                        Text("Lists hold to-dos, like Groceries, School or House.")
+                            .font(.geist(14, relativeTo: .footnote))
+                            .foregroundStyle(Color.bxMuted)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 22)
+                    .padding(.horizontal, 16)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(SidebarRowStyle())
+                .overlay {
+                    RoundedRectangle(cornerRadius: Radius.group, style: .continuous)
+                        .strokeBorder(Color.bxLine, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                }
             }
         }
     }
@@ -295,6 +377,70 @@ private struct SidebarCount: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text).font(.geistMono(14, relativeTo: .subheadline)).foregroundStyle(Color.bxMuted)
+    }
+}
+
+/// "FAMILY ⌄" header that collapses its group. Remembered between launches.
+private struct CollapsibleLabel: View {
+    let title: String
+    @Binding var isCollapsed: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(Motion.sheet) { isCollapsed.toggle() }
+        } label: {
+            HStack {
+                Text(title).bxType(.label).foregroundStyle(Color.bxMuted)
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Color.bxMuted)
+                    .rotationEffect(.degrees(isCollapsed ? -90 : 0))
+            }
+            .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 2)
+            .frame(minHeight: Spacing.tapTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityValue(isCollapsed ? "Collapsed" : "Expanded")
+        .accessibilityHint(isCollapsed ? "Shows the family" : "Hides the family")
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// One row in Home's + menu: icon, title, one-line explanation.
+private struct AddMenuItem: View {
+    @Environment(\.isEnabled) private var isEnabled
+    let icon: String
+    let title: String
+    let detail: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 18, weight: .regular))
+                    .foregroundStyle(isEnabled ? Color.bxAccentText : Color.bxMuted)
+                    .frame(width: 24, height: 24)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.geist(17, .medium, relativeTo: .body))
+                        .foregroundStyle(isEnabled ? Color.bxInk : Color.bxMuted)
+                    Text(detail)
+                        .font(.geist(14, relativeTo: .footnote))
+                        .foregroundStyle(Color.bxMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SidebarRowStyle())
     }
 }
 

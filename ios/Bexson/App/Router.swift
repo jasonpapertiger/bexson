@@ -26,6 +26,8 @@ final class Router {
     var chatDraft: String?
     /// While a to-do is open, its action pill replaces the Chat button.
     var isEditingTodo = false
+    /// Set by Home's + menu: the list page opens with a new to-do ready to type.
+    var newTodoInList: UUID?
 
     init(path: [Route] = [.today]) {
         self.path = path

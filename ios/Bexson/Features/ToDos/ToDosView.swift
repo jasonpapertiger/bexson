@@ -14,12 +14,30 @@ struct ToDosView: View {
     @State private var filter: UUID?
     @State private var showsCompleted = false
     @State private var confirmsDelete = false
+    @State private var confirmsDeleteList = false
+    @State private var isRenaming = false
+    @State private var showsColors = false
+    @State private var nameDraft = ""
+    @FocusState private var nameFocused: Bool
 
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 TopBar(onBack: { router.back() }) {
-                    PlusButton(label: "New to-do", action: addTodo)
+                    HStack(spacing: 4) {
+                        if list != nil {
+                            Menu {
+                                Button { startRename() } label: { Label("Rename", systemImage: "pencil") }
+                                Button(role: .destructive) { confirmsDeleteList = true } label: {
+                                    Label("Delete list", systemImage: "trash")
+                                }
+                            } label: {
+                                MoreButtonLabel()
+                            }
+                            .accessibilityLabel("List options")
+                        }
+                        PlusButton(label: "New to-do", action: addTodo)
+                    }
                 }
                 if let list {
                     content(list)
@@ -46,9 +64,22 @@ struct ToDosView: View {
         .animation(Motion.dim, value: openID)
         .onChange(of: openID) { _, newValue in router.isEditingTodo = newValue != nil }
         .onChange(of: listID) { _, _ in close() }
+        .onAppear {
+            if router.newTodoInList == listID {
+                router.newTodoInList = nil
+                addTodo()
+            }
+        }
         .onDisappear {
             if let openID { model.commit(openID) }
             router.isEditingTodo = false
+        }
+        .confirmationDialog("Delete \(list?.name ?? "this list")?", isPresented: $confirmsDeleteList, titleVisibility: .visible) {
+            Button("Delete list", role: .destructive) { deleteList() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            let count = model.todos.filter { $0.listID == listID }.count
+            Text(count == 0 ? "This can't be undone." : "Its \(count == 1 ? "1 to-do" : "\(count) to-dos") will be deleted too. This can't be undone.")
         }
         .confirmationDialog("Delete this to-do?", isPresented: $confirmsDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
@@ -70,11 +101,40 @@ struct ToDosView: View {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 12) {
-                        ListIcon(color: list.swatch, shape: list.glyph, size: 24)
-                        Text(list.name)
-                            .bxType(.greeting)
-                            .foregroundStyle(Color.bxInk)
-                            .accessibilityAddTraits(.isHeader)
+                        Button {
+                            close()
+                            withAnimation(Motion.sheet) { showsColors.toggle() }
+                        } label: {
+                            ListIcon(color: list.swatch, shape: list.glyph, size: 24)
+                                .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, -10)
+                        .accessibilityLabel("List color")
+                        .accessibilityHint("Shows colors to choose from")
+                        if isRenaming {
+                            TextField("List name", text: $nameDraft)
+                                .bxType(.greeting)
+                                .foregroundStyle(Color.bxInk)
+                                .tint(.bxAccent)
+                                .focused($nameFocused)
+                                .submitLabel(.done)
+                                .onSubmit { finishRename() }
+                                .onChange(of: nameFocused) { _, focused in if !focused { finishRename() } }
+                        } else {
+                            Text(list.name)
+                                .bxType(.greeting)
+                                .foregroundStyle(Color.bxInk)
+                                .contentShape(Rectangle())
+                                .onTapGesture { startRename() }
+                                .accessibilityAddTraits([.isHeader, .isButton])
+                                .accessibilityHint("Tap to rename")
+                        }
+                    }
+                    if showsColors {
+                        colorPicker(list)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                     Text("\(model.sharingLine(for: list)) · \(model.openTodos(in: list.id).count) left")
                         .font(.geist(15, relativeTo: .subheadline))
@@ -299,6 +359,59 @@ struct ToDosView: View {
         if let openID { model.commit(openID) }
         openID = nil
         showsWhen = false
+    }
+
+    private func colorPicker(_ list: TodoList) -> some View {
+        HStack(spacing: 4) {
+            ForEach(ListColor.allCases) { color in
+                let isSelected = list.color.caseInsensitiveCompare(color.rawValue) == .orderedSame
+                Button {
+                    model.recolorList(list.id, to: color)
+                    withAnimation(Motion.sheet) { showsColors = false }
+                } label: {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(color.color)
+                        .frame(width: 26, height: 26)
+                        .overlay {
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .strokeBorder(Color.bxInk, lineWidth: 1.5)
+                                    .frame(width: 34, height: 34)
+                            }
+                        }
+                        .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(color.name)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 6)
+        .background(Color.bxSurface, in: Capsule())
+        .bxPill(Capsule())
+        .padding(.vertical, 4)
+    }
+
+    private func startRename() {
+        guard let list else { return }
+        close()
+        nameDraft = list.name
+        isRenaming = true
+        nameFocused = true
+    }
+
+    private func finishRename() {
+        guard isRenaming else { return }
+        isRenaming = false
+        model.renameList(listID, to: nameDraft)
+    }
+
+    private func deleteList() {
+        let id = listID
+        Task {
+            if await model.deleteList(id) { router.back() }
+        }
     }
 
     private func addTodo() {
