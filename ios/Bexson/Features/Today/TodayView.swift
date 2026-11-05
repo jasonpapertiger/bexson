@@ -204,12 +204,21 @@ struct WeatherRow: View {
                         Text("H \(snapshot.high)").accessibilityLabel("High \(snapshot.high)")
                         Text("L \(snapshot.low)").accessibilityLabel("Low \(snapshot.low)")
                         attributionMark
+                        Spacer(minLength: 0)
+                        // Open/close control on the second line, so the summary keeps the full width.
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Color.bxInk72)
+                            .rotationEffect(.degrees(isExpanded ? 180 : 0))
+                            .frame(width: 24, height: 24)
+                            .background(Color.bxDeep, in: Circle())
+                            .accessibilityHidden(true)
                     }
                     .font(.geistMono(12, relativeTo: .caption))
                     .foregroundStyle(Color.bxMuted)
                     .lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
     }
 
