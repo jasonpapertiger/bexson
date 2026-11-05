@@ -377,7 +377,7 @@ struct QuestionCard: View {
             }
             HStack(alignment: .top, spacing: 6) {
                 FlowRow(spacing: 6) {
-                    ForEach(Array(question.options.enumerated()), id: \.element.id) { index, option in
+                    ForEach(Array(answerOptions.enumerated()), id: \.element.id) { index, option in
                         OptionButton(title: option.label, primary: index == 0) { answer(option.id) }
                             .disabled(isResolving)
                     }
@@ -405,6 +405,11 @@ struct QuestionCard: View {
         .bxCardLift()
         .opacity(isResolving ? 0.6 : 1)
         .accessibilityElement(children: .contain)
+    }
+
+    /// "Don't save" / "Not now" are covered by the × so the answers fit on one line.
+    private var answerOptions: [MemoryQuestion.Option] {
+        question.options.filter { $0.id != "skip" && $0.id != "dismiss" }
     }
 
     private func answer(_ choice: String) {
