@@ -57,37 +57,24 @@ struct PlusButton: View {
     }
 }
 
-// MARK: - Sidebar button
+// MARK: - Back button
 
-/// Surface circle with three lines (the middle one shorter), top left.
-struct SidebarButton: View {
+/// Surface circle with a chevron, top left. Goes back one page (to Home from the first page).
+struct BackButton: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            SidebarGlyph()
-                .stroke(Color.bxInk, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                .frame(width: 18, height: 12)
+            Image(systemName: "chevron.left")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(Color.bxInk)
                 .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
                 .background(Color.bxSurface, in: Circle())
                 .bxPill(Circle())
                 .contentShape(Circle())
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel("Open sidebar")
-    }
-}
-
-private struct SidebarGlyph: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        path.addLine(to: CGPoint(x: rect.minX + rect.width * 0.69, y: rect.midY))
-        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        return path
+        .accessibilityLabel("Back")
     }
 }
 

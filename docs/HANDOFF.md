@@ -10,7 +10,7 @@ Last updated: Nov 5, 2026
 - XcodeGen installed (`brew`). Xcode 27.2 is installed at /Applications/Xcode.app.
 
 ## Key design decisions (beyond PLAN.md)
-- Navigation: sidebar drawer (Today, Calendar, Chat, lists, family) + floating orange **Chat** button (pointed top-left corner). **+** at top right where adding applies. No tab bar.
+- Navigation (changed Nov 5): the menu is a full-page **Home** (Today, Calendar, Chat, lists, family). Pages push over it, sliding in from the right; every page has a **Back** button (and left-edge swipe) that slides back. The app opens on Today with Home underneath. Floating orange **Chat** button (pointed top-left corner). **+** at top right where adding applies. No tab bar. One continuous chat per parent.
 - Bexson is the app and the voice. No "Brain"/"Memory" screen. Saving shows a muted "Memory updated · <fact> · Undo" line under the reply. Questions (conflicts, sensitive confirms, weekly review) appear as cards in Chat.
 - Chat requests create real items (e.g. a to-do) shown as editable inline cards in the reply.
 - To-dos open in place (Things-style card), "When?" sheet with calendar and built-in reminder, floating Move / Duplicate / Delete pill, show/hide completed.

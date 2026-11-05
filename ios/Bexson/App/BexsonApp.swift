@@ -32,11 +32,13 @@ struct BexsonApp: App {
     }
 
     private static func makeRouter() -> Router {
-        let router = Router(route: initialRoute)
         #if DEBUG
-        router.isSidebarOpen = UserDefaults.standard.string(forKey: "BexsonRoute") == "sidebar"
+        // `-BexsonRoute sidebar` (or `home`) opens on the Home menu.
+        if ["sidebar", "home"].contains(UserDefaults.standard.string(forKey: "BexsonRoute")) {
+            return Router(path: [])
+        }
         #endif
-        return router
+        return Router(path: [initialRoute])
     }
 
     private static var initialRoute: Route {

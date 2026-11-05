@@ -10,7 +10,7 @@ struct CalendarView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(onSidebar: { router.isSidebarOpen = true }) {
+            TopBar(onBack: { router.back() }) {
                 // Phase 2: PlusButton(label: "New event") { … }
                 EmptyView()
             }

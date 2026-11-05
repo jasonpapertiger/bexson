@@ -15,7 +15,7 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(title: "Chat", onSidebar: { router.isSidebarOpen = true })
+            TopBar(title: "Chat", onBack: { router.back() })
 
             Group {
                 switch mode {

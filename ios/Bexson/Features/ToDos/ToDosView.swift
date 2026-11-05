@@ -18,7 +18,7 @@ struct ToDosView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
-                TopBar(onSidebar: { router.isSidebarOpen = true }) {
+                TopBar(onBack: { router.back() }) {
                     PlusButton(label: "New to-do", action: addTodo)
                 }
                 if let list {

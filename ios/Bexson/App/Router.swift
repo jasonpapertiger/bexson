@@ -1,7 +1,8 @@
 import Foundation
 import Observation
+import SwiftUI
 
-/// Screens reachable from the sidebar. There is no tab bar.
+/// Screens reachable from the Home menu. There is no tab bar.
 enum Route: Hashable, Sendable {
     case today
     case calendar
@@ -12,23 +13,53 @@ enum Route: Hashable, Sendable {
     case settings
 }
 
+/// A page stack over the Home menu. Empty path = Home is showing.
+/// Pages slide in from the right; Back slides them out and Home (or the
+/// previous page) back in from the left.
 @Observable
 @MainActor
 final class Router {
-    var route: Route
-    var isSidebarOpen = false
-    /// Text to place in the Chat composer (from sidebar search).
+    private(set) var path: [Route]
+    /// The page most recently on screen; Home highlights it.
+    private(set) var lastVisited: Route
+    /// Text to place in the Chat composer (from Home search).
     var chatDraft: String?
     /// While a to-do is open, its action pill replaces the Chat button.
     var isEditingTodo = false
 
-    init(route: Route = .today) {
-        self.route = route
+    init(path: [Route] = [.today]) {
+        self.path = path
+        self.lastVisited = path.last ?? .today
     }
 
+    var isHome: Bool { path.isEmpty }
+
+    /// The page on top, or the last one visited while Home is showing.
+    var route: Route {
+        get { path.last ?? lastVisited }
+        set { path = [newValue]; lastVisited = newValue }
+    }
+
+    /// Pushes a page. If it's already in the stack, goes back to it instead.
     func go(_ route: Route) {
-        self.route = route
-        isSidebarOpen = false
+        guard path.last != route else { return }
+        withAnimation(Motion.push) {
+            if let index = path.firstIndex(of: route) {
+                path = Array(path.prefix(through: index))
+            } else {
+                path.append(route)
+            }
+        }
+        lastVisited = route
+    }
+
+    /// Pops one page (to Home when it's the last one).
+    func back() {
+        guard !path.isEmpty else { return }
+        withAnimation(Motion.push) {
+            let popped = path.removeLast()
+            lastVisited = path.last ?? popped
+        }
     }
 
     func openChat(draft: String? = nil) {

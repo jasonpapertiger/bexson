@@ -116,12 +116,12 @@ struct Hairline: View {
 /// 52pt bar: sidebar button left, optional title, optional trailing control.
 struct TopBar<Trailing: View>: View {
     var title: String?
-    let onSidebar: () -> Void
+    let onBack: () -> Void
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 12) {
-            SidebarButton(action: onSidebar)
+            BackButton(action: onBack)
             if let title {
                 Text(title)
                     .font(.geist(17, .medium, relativeTo: .headline))
@@ -137,9 +137,9 @@ struct TopBar<Trailing: View>: View {
 }
 
 extension TopBar where Trailing == EmptyView {
-    init(title: String? = nil, onSidebar: @escaping () -> Void) {
+    init(title: String? = nil, onBack: @escaping () -> Void) {
         self.title = title
-        self.onSidebar = onSidebar
+        self.onBack = onBack
         self.trailing = EmptyView()
     }
 }

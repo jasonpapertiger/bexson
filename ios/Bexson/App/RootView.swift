@@ -20,45 +20,85 @@ struct RootView: View {
     }
 }
 
-/// The app shell: current screen, floating Chat button, sidebar drawer.
+/// The app shell: the Home menu with a stack of pages over it, plus the floating Chat button.
+/// Pages slide in from the right; Back (or a swipe from the left edge) slides them away,
+/// and the page underneath comes back in from the left.
 struct MainShell: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// How far a covered page shifts left (iOS-style parallax).
+    private let coveredShift: CGFloat = -0.28
+
     var body: some View {
-        @Bindable var router = router
-        ZStack(alignment: .bottomTrailing) {
-            screen
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .background(Color.bxBg.ignoresSafeArea())
+        GeometryReader { geo in
+            let width = geo.size.width
+            ZStack(alignment: .bottomTrailing) {
+                SidebarView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .background(Color.bxBg.ignoresSafeArea())
+                    .offset(x: shift(covered: !router.isHome, width: width))
+                    .allowsHitTesting(router.isHome)
+                    .accessibilityHidden(!router.isHome)
 
-            if showsChatButton {
-                ChatButton { router.openChat() }
-                    .padding(.trailing, 16)
-                    .padding(.bottom, 12)
-                    .transition(.opacity)
+                ForEach(entries) { entry in
+                    let isTop = entry.index == router.path.count - 1
+                    screen(entry.route)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .background(Color.bxBg.ignoresSafeArea())
+                        .shadow(color: Color.black.opacity(isTop ? 0.08 : 0), radius: 12, x: -4)
+                        .offset(x: shift(covered: !isTop, width: width))
+                        .allowsHitTesting(isTop)
+                        .accessibilityHidden(!isTop)
+                        .transition(reduceMotion ? .opacity : .move(edge: .trailing))
+                        .zIndex(Double(entry.index + 1))
+                }
+
+                if showsChatButton {
+                    ChatButton { router.openChat() }
+                        .padding(.trailing, 16)
+                        .padding(.bottom, 12)
+                        .transition(.opacity)
+                        .zIndex(1000)
+                }
+
+                // Swipe from the left edge goes back.
+                if !router.isHome {
+                    Color.clear
+                        .frame(width: 18)
+                        .frame(maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .gesture(DragGesture(minimumDistance: 12).onEnded { value in
+                            if value.translation.width > 60 { router.back() }
+                        })
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityHidden(true)
+                        .zIndex(1001)
+                }
             }
-
-            // Edge swipe opens the sidebar.
-            Color.clear
-                .frame(width: 16)
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 12).onEnded { value in
-                    if value.translation.width > 40 { openSidebar() }
-                })
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityHidden(true)
         }
-        .overlay { sidebarLayer }
         .overlay(alignment: .top) { ErrorBanner() }
         .animation(Motion.dim, value: showsChatButton)
     }
 
+    private struct Entry: Identifiable {
+        let index: Int
+        let route: Route
+        var id: String { "\(index)-\(route)" }
+    }
+
+    private var entries: [Entry] {
+        router.path.enumerated().map { Entry(index: $0.offset, route: $0.element) }
+    }
+
+    private func shift(covered: Bool, width: CGFloat) -> CGFloat {
+        covered && !reduceMotion ? width * coveredShift : 0
+    }
+
     @ViewBuilder
-    private var screen: some View {
-        switch router.route {
+    private func screen(_ route: Route) -> some View {
+        switch route {
         case .today: TodayView()
         case .calendar: CalendarView()
         case .chat: ChatView(mode: .thread)
@@ -70,40 +110,13 @@ struct MainShell: View {
     }
 
     private var showsChatButton: Bool {
+        if router.isHome { return true }
         switch router.route {
-        case .chat, .questions: false
-        case .list: !router.isEditingTodo
-        default: true
+        case .chat, .questions: return false
+        case .list: return !router.isEditingTodo
+        default: return true
         }
     }
-
-    @ViewBuilder
-    private var sidebarLayer: some View {
-        ZStack(alignment: .leading) {
-            if router.isSidebarOpen {
-                Color.bxScrim
-                    .ignoresSafeArea()
-                    .onTapGesture { closeSidebar() }
-                    .accessibilityLabel("Close sidebar")
-                    .accessibilityAddTraits(.isButton)
-                    .transition(.opacity)
-
-                SidebarView()
-                    .frame(width: Spacing.sidebarWidth)
-                    .frame(maxHeight: .infinity)
-                    .background(Color.bxBg.ignoresSafeArea())
-                    .shadow(color: Color.black.opacity(0.12), radius: 16, x: 12)
-                    .transition(reduceMotion ? .opacity : .move(edge: .leading))
-                    .gesture(DragGesture(minimumDistance: 16).onEnded { value in
-                        if value.translation.width < -60 { closeSidebar() }
-                    })
-            }
-        }
-        .animation(Motion.sheet(reduceMotion: reduceMotion), value: router.isSidebarOpen)
-    }
-
-    private func openSidebar() { router.isSidebarOpen = true }
-    private func closeSidebar() { router.isSidebarOpen = false }
 }
 
 /// Quiet one-line error at the top that clears itself.

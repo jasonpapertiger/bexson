@@ -12,7 +12,7 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(onSidebar: { router.isSidebarOpen = true })
+            TopBar(onBack: { router.back() })
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Settings")

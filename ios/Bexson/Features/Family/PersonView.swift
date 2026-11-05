@@ -22,7 +22,7 @@ struct PersonView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(onSidebar: { router.isSidebarOpen = true }) {
+            TopBar(onBack: { router.back() }) {
                 Button(isEditing ? "Done" : "Edit") { toggleEdit() }
                     .font(.geist(16, .medium, relativeTo: .body))
                     .foregroundStyle(Color.bxAccentText)

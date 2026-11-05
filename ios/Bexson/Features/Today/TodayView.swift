@@ -13,7 +13,7 @@ struct TodayView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(onSidebar: { router.isSidebarOpen = true }) {
+            TopBar(onBack: { router.back() }) {
                 // Phase 5: "Now on WQXR" pill goes here (hidden until the backend source is ready).
                 // NowPlayingPill(station: "WQXR")
                 EmptyView()

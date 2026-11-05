@@ -11,7 +11,6 @@ enum Spacing {
     static let xxl: CGFloat = 32
     static let page: CGFloat = 24
     static let tapTarget: CGFloat = 44
-    static let sidebarWidth: CGFloat = 326
     static let topBarHeight: CGFloat = 52
 }
 
@@ -29,6 +28,8 @@ enum Radius {
 enum Motion {
     static let fill = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.12)
     static let sheet = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.24)
+    /// Page push / back.
+    static let push = Animation.timingCurve(0.25, 0.9, 0.3, 1, duration: 0.34)
     static let dim = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.2)
 
     static func sheet(reduceMotion: Bool) -> Animation {

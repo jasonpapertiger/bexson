@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Drawer from the left: Today, Calendar, Chat, lists with counts, family, settings, + new list.
+/// Home menu (its own page under the page stack): Today, Calendar, Chat, lists with counts, family, settings, + new list.
 struct SidebarView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
@@ -38,7 +38,7 @@ struct SidebarView: View {
             .scrollIndicators(.hidden)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Sidebar")
+        .accessibilityLabel("Home")
     }
 
     // MARK: Header
