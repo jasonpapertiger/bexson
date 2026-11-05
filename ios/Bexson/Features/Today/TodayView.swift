@@ -123,29 +123,26 @@ struct WeatherRow: View {
 
     var body: some View {
         if let snapshot = weather.snapshot {
+            // Re-checks the clock every minute so passed times (and the 5 pm cutoff) drop off.
+            TimelineView(.everyMinute) { context in
+            let upcoming = weather.upcomingCheckpoints(now: context.date)
             VStack(alignment: .leading, spacing: 0) {
                 Button {
                     withAnimation(Motion.sheet(reduceMotion: reduceMotion)) { isExpanded.toggle() }
                 } label: {
-                    currentRow(snapshot)
+                    currentRow(snapshot, canExpand: !upcoming.isEmpty)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(isExpanded ? "Hides the forecast" : "Shows the forecast for 8:30 am and 3 pm")
+                .disabled(upcoming.isEmpty)
+                .accessibilityHint(upcoming.isEmpty ? "" : isExpanded ? "Hides the forecast" : "Shows the forecast for later today")
                 .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
 
-                if isExpanded {
+                if isExpanded && !upcoming.isEmpty {
                     Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
-                        ForEach(snapshot.checkpoints) { point in
+                        ForEach(upcoming) { point in
                             CheckpointRow(point: point)
-                        }
-                        if snapshot.checkpoints.isEmpty {
-                            Text("No hourly forecast right now")
-                                .font(.geist(14, relativeTo: .footnote))
-                                .foregroundStyle(Color.bxMuted)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 8)
                         }
                     }
                     .padding(.horizontal, 12)
@@ -158,12 +155,13 @@ struct WeatherRow: View {
                 }
             }
             .clipped()
+            }
         } else {
             placeholder
         }
     }
 
-    private func currentRow(_ snapshot: WeatherModel.Snapshot) -> some View {
+    private func currentRow(_ snapshot: WeatherModel.Snapshot, canExpand: Bool) -> some View {
             HStack(alignment: .center, spacing: 12) {
                 HStack(spacing: 6) {
                     Image(systemName: snapshot.symbolName)
@@ -187,6 +185,8 @@ struct WeatherRow: View {
                         attributionMark
                         Spacer(minLength: 0)
                         // Open/close control on the second line, so the summary keeps the full width.
+                        // Hidden once nothing is left to show today (and after 5 pm).
+                        if canExpand {
                         Image(systemName: "chevron.down")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color.bxInk72)
@@ -194,6 +194,7 @@ struct WeatherRow: View {
                             .frame(width: 24, height: 24)
                             .background(Color.bxDeep, in: Circle())
                             .accessibilityHidden(true)
+                        }
                     }
                     .font(.geistMono(12, relativeTo: .caption))
                     .foregroundStyle(Color.bxMuted)
