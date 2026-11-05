@@ -195,7 +195,16 @@ struct SidebarView: View {
                        action: { router.go(model.openQuestions.isEmpty ? .chat : .questions) }) {
                 Image(systemName: "bubble.left.fill").font(.system(size: 18)).foregroundStyle(Color.bxInk)
             } title: { Text("Chat") } trailing: {
-                if !model.openQuestions.isEmpty { QuestionBadge(count: model.openQuestions.count) }
+                if !model.openQuestions.isEmpty {
+                    Text("\(model.openQuestions.count)")
+                        .font(.geist(12, .semibold, relativeTo: .caption))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.bxOnAccent)
+                        .padding(.horizontal, 5)
+                        .frame(minWidth: 20, minHeight: 20)
+                        .background(Color.bxAccent, in: Capsule())
+                        .accessibilityLabel(model.openQuestions.count == 1 ? "1 question" : "\(model.openQuestions.count) questions")
+                }
             }
         }
     }

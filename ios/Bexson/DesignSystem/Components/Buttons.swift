@@ -4,6 +4,8 @@ import SwiftUI
 
 /// Floating orange button with a chat icon, top-left corner pointed (radius 2), lower right.
 struct ChatButton: View {
+    /// Open questions from Bexson; shown as a small count at the top right.
+    var badge: Int = 0
     let action: () -> Void
 
     static let shape = UnevenRoundedRectangle(
@@ -23,7 +25,24 @@ struct ChatButton: View {
             .bxFloat()
         }
         .buttonStyle(PressableStyle())
+        .overlay(alignment: .topTrailing) {
+            if badge > 0 {
+                Text(badge > 9 ? "9+" : "\(badge)")
+                    .font(.geist(12, .semibold, relativeTo: .caption))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.bxBg)
+                    .padding(.horizontal, 5)
+                    .frame(minWidth: 20, minHeight: 20)
+                    .background(Color.bxInk, in: Capsule())
+                    .overlay(Capsule().stroke(Color.bxBg, lineWidth: 2))
+                    .offset(x: 4, y: -4)
+                    .allowsHitTesting(false)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(Motion.sheet, value: badge)
         .accessibilityLabel("Chat")
+        .accessibilityValue(badge == 0 ? "" : badge == 1 ? "1 question from Bexson" : "\(badge) questions from Bexson")
         .accessibilityHint("Ask Bexson or tell it something")
     }
 }

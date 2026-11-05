@@ -104,24 +104,6 @@ struct GreetingCard: View {
                     .overlay(alignment: .top) { Hairline() }
                     .padding(.top, 16)
 
-                if !model.openQuestions.isEmpty {
-                    Button { router.go(.questions) } label: {
-                        HStack(spacing: 8) {
-                            Circle().fill(Color.bxAccent).frame(width: 6, height: 6).accessibilityHidden(true)
-                            Text(questionsLine)
-                                .font(.geist(15, relativeTo: .subheadline))
-                                .foregroundStyle(Color.bxInk)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Chevron()
-                        }
-                        .frame(minHeight: Spacing.tapTarget)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.top, 4)
-                    .overlay(alignment: .top) { Hairline() }
-                    .padding(.top, 14)
-                }
             }
         }
     }
@@ -129,11 +111,6 @@ struct GreetingCard: View {
     private var greeting: String {
         let name = model.me?.displayName
         return [DateText.greeting(), name].compactMap { $0 }.joined(separator: ", ")
-    }
-
-    private var questionsLine: String {
-        let count = model.openQuestions.count
-        return count == 1 ? "1 question from Bexson" : "\(count) questions from Bexson"
     }
 }
 

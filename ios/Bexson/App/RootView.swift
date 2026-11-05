@@ -56,7 +56,10 @@ struct MainShell: View {
                 }
 
                 if showsChatButton {
-                    ChatButton { router.openChat() }
+                    ChatButton(badge: model.openQuestions.count) {
+                        // Questions waiting? Open them; otherwise the chat.
+                        if model.openQuestions.isEmpty { router.openChat() } else { router.go(.questions) }
+                    }
                         .padding(.trailing, 16)
                         .padding(.bottom, 12)
                         .frame(maxHeight: .infinity, alignment: .bottom)
