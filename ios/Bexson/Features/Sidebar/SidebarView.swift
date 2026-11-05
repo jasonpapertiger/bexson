@@ -20,9 +20,11 @@ struct SidebarView: View {
             searchField
                 .padding(.horizontal, 16)
                 .padding(.top, 12)
+                .allowsHitTesting(!isCreatingList)
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
                     mainGroup
+                        .allowsHitTesting(!isCreatingList)
                     SidebarLabel("Lists")
                     listsGroup
                     if isCreatingList {
@@ -39,9 +41,16 @@ struct SidebarView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 14)
                 .padding(.bottom, 32)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.hidden)
+            .frame(maxHeight: .infinity)
         }
+        // While a new list is being made, tapping anywhere outside the form cancels it.
+        // (Taps on the form itself are claimed by the form, so they don't get here.)
+        .contentShape(Rectangle())
+        .onTapGesture { cancelNewList() }
+        .onChange(of: router.isHome) { _, isHome in if !isHome { cancelNewList() } }
         .overlay(alignment: .topTrailing) { addMenuLayer }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Home")
@@ -90,6 +99,15 @@ struct SidebarView: View {
         }
     }
 
+    private func cancelNewList() {
+        guard isCreatingList else { return }
+        newListFocused = false
+        withAnimation(Motion.sheet) {
+            isCreatingList = false
+            newListName = ""
+        }
+    }
+
     private func closeAddMenu() {
         withAnimation(Motion.sheet) { showsAddMenu = false }
     }
@@ -123,12 +141,13 @@ struct SidebarView: View {
             .accessibilityLabel("Settings")
             PlusButton(label: isCreatingList ? "Cancel new list" : "Add") {
                 if isCreatingList {
-                    withAnimation(Motion.sheet) { isCreatingList = false; newListName = "" }
-                    newListFocused = false
+                    cancelNewList()
                 } else {
                     withAnimation(Motion.sheet) { showsAddMenu.toggle() }
                 }
             }
+            .rotationEffect(.degrees(isCreatingList ? 45 : 0))
+            .animation(Motion.sheet, value: isCreatingList)
         }
         .padding(.leading, 20)
         .padding(.trailing, 12)
@@ -205,6 +224,8 @@ struct SidebarView: View {
                 .padding(.horizontal, 14)
                 .frame(minHeight: 44)
                 .background(Color.bxSurface)
+                .contentShape(Rectangle())
+                .onTapGesture { newListFocused = true }
             }
             if model.lists.isEmpty && !isCreatingList {
                 Button(action: startNewList) {
@@ -271,13 +292,17 @@ struct SidebarView: View {
         .background(Color.bxSurface, in: RoundedRectangle(cornerRadius: Radius.group, style: .continuous))
         .bxPill(RoundedRectangle(cornerRadius: Radius.group, style: .continuous))
         .shadow(color: .bxCardShadow, radius: 15, y: 10)
+        .contentShape(Rectangle())
+        .onTapGesture {}
         .padding(.top, 6)
         .transition(.opacity)
     }
 
     private var compactFamilyLink: some View {
         Button {
-            if let first = model.people.first { router.go(.person(first.id)) }
+            // Closes the form and shows the family section.
+            cancelNewList()
+            withAnimation(Motion.sheet) { familyCollapsed = false }
         } label: {
             HStack {
                 Text("Family").bxType(.label).foregroundStyle(Color.bxMuted)
