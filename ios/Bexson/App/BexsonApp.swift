@@ -23,6 +23,7 @@ struct BexsonApp: App {
         // `-BexsonDemo YES`: sample family, no network (for Simulator screenshots).
         if UserDefaults.standard.bool(forKey: "BexsonDemo") {
             WeatherModel.shared.useSample()
+            NowPlayingModel.shared.useSample()
             ChatModel.shared.items = ChatModel.preview().items
             ChatModel.shared.hasLoaded = true
             let model = AppModel.preview()

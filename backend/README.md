@@ -228,6 +228,18 @@ Response `200`:
 }
 ```
 
+### `GET /api/now-playing`
+
+"Now on WQXR" for Today. Signed-in only. Source: WQXR's whats-on feed (`api.wnyc.org/api/v1/whats_on/wqxr/`), fetched at most once a minute per instance.
+
+```json
+{ "nowPlaying": { "station": "WQXR", "title": "Symphony No. 41 …", "composer": "Wolfgang Amadeus Mozart",
+  "performer": "Bavarian Radio Symphony Orchestra", "startedAt": "…", "endsAt": "…",
+  "playlistUrl": "https://www.wqxr.org/playlists/…" } }
+```
+
+`nowPlaying` is `null` when the data is missing, stale (the piece should have ended), or not clearly music (no composer). Hide the pill then.
+
 ### `POST /api/questions/:id/resolve`
 
 Request: `{ "choice": "<one of the question's option ids, or \"dismiss\">" }`. `dismiss` works on any question: nothing new is saved and current facts stay as they are.

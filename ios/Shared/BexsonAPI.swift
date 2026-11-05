@@ -252,6 +252,21 @@ struct BexsonAPI: Sendable {
         try await send(path: "api/usage", method: "GET", body: Optional<String>.none)
     }
 
+    /// "Now on WQXR". Nil means hide the pill (missing, stale, or not music).
+    struct NowPlaying: Decodable, Sendable, Equatable {
+        var station: String
+        var title: String
+        var composer: String
+        var performer: String?
+        var playlistUrl: URL
+    }
+
+    func nowPlaying() async throws -> NowPlaying? {
+        struct Envelope: Decodable { var nowPlaying: NowPlaying? }
+        let envelope: Envelope = try await send(path: "api/now-playing", method: "GET", body: Optional<String>.none)
+        return envelope.nowPlaying
+    }
+
     // MARK: - Plumbing
 
     enum APIError: LocalizedError {

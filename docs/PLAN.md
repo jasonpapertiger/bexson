@@ -234,7 +234,7 @@ ios/
 
 ### Phase 5: Connectors, write-back, WQXR
 - Connector registry: Claude's MCP connector when a service has a remote MCP server, otherwise its official API. Per-user OAuth, tool allowlists, and approval for every write. (The connector list is still TBD; I'll research support before building.)
-- **WQXR:** test the sources in your stated order against what's actually playing, cache on the backend for 60 seconds, hide when missing, stale, or not music, and link to the playlist page.
+- **WQXR:** done early (Nov 5, 2026). Source: WQXR's whats-on feed (`api.wnyc.org/api/v1/whats_on/wqxr/`), checked against the clock; the stream's ICY metadata only carries ad markers, so it can't be used, and Online Radio Box wasn't needed. `GET /api/now-playing` caches 60 s, hides when missing, stale, or not music, and links to the playlist page.
 
 ---
 

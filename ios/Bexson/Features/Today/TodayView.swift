@@ -14,10 +14,12 @@ struct TodayView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar(onBack: { router.back() }) {
-                // Phase 5: "Now on WQXR" pill goes here (hidden until the backend source is ready).
-                // NowPlayingPill(station: "WQXR")
-                EmptyView()
+                if let playing = NowPlayingModel.shared.current {
+                    NowPlayingPill(playing: playing)
+                        .transition(.opacity)
+                }
             }
+            .animation(Motion.dim, value: NowPlayingModel.shared.current)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -43,6 +45,7 @@ struct TodayView: View {
         }
         .overlay(alignment: .bottom) { BottomFade().ignoresSafeArea(edges: .bottom) }
         .task { await weather.load() }
+        .task { await NowPlayingModel.shared.poll(api: model.api) }
     }
 
     private var todoSection: some View {
@@ -137,11 +140,50 @@ struct GreetingCard: View {
 struct WeatherRow: View {
     let weather: WeatherModel
     @Environment(\.colorScheme) private var colorScheme
-    @ScaledMetric(relativeTo: .largeTitle) private var temperatureSize: CGFloat = 36
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var temperatureSize: CGFloat = 30
+    @State private var isExpanded = false
 
     var body: some View {
         if let snapshot = weather.snapshot {
-            HStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    withAnimation(Motion.sheet(reduceMotion: reduceMotion)) { isExpanded.toggle() }
+                } label: {
+                    currentRow(snapshot)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(isExpanded ? "Hides the forecast" : "Shows the forecast for 8:30 am and 3 pm")
+                .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+
+                if isExpanded {
+                    Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 0) {
+                        ForEach(snapshot.checkpoints) { point in
+                            Hairline()   // outside a GridRow, so it spans the full width
+                            CheckpointRow(point: point)
+                        }
+                        if snapshot.checkpoints.isEmpty {
+                            Text("No hourly forecast right now")
+                                .font(.geist(14, relativeTo: .footnote))
+                                .foregroundStyle(Color.bxMuted)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 8)
+                        }
+                    }
+                    .padding(.top, 10)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+            .clipped()
+        } else {
+            placeholder
+        }
+    }
+
+    private func currentRow(_ snapshot: WeatherModel.Snapshot) -> some View {
+            HStack(alignment: .center, spacing: 12) {
                 HStack(spacing: 6) {
                     Image(systemName: snapshot.symbolName)
                         .symbolRenderingMode(.multicolor)
@@ -149,8 +191,8 @@ struct WeatherRow: View {
                         .frame(height: temperatureSize)
                         .accessibilityLabel(snapshot.accessibilityCondition)
                     Text(snapshot.temperature)
-                        .font(.geist(36, relativeTo: .largeTitle))
-                        .tracking(-2.1)
+                        .font(.geist(30, relativeTo: .largeTitle))
+                        .tracking(-1.6)
                         .foregroundStyle(Color.bxInk)
                         .accessibilityLabel("\(snapshot.temperature) now")
                 }
@@ -167,8 +209,11 @@ struct WeatherRow: View {
                     .foregroundStyle(Color.bxMuted)
                     .lineLimit(1)
                 }
+                Spacer(minLength: 0)
             }
-        } else {
+    }
+
+    private var placeholder: some View {
             HStack(spacing: 10) {
                 Image(systemName: "cloud.sun")
                     .font(.system(size: 22))
@@ -179,7 +224,6 @@ struct WeatherRow: View {
                     .foregroundStyle(Color.bxMuted)
             }
             .frame(minHeight: 36)
-        }
     }
 
     /// Apple Weather mark + legal link, as WeatherKit requires.
@@ -197,6 +241,126 @@ struct WeatherRow: View {
             .accessibilityLabel("Apple Weather, legal attribution")
         } else {
             Text("Weather").underline().accessibilityHidden(true)
+        }
+    }
+}
+
+// MARK: - Weather checkpoint
+
+/// "8:30 am · ☀ 46° · Sunny" row in the expanded weather.
+private struct CheckpointRow: View {
+    let point: WeatherModel.Checkpoint
+
+    var body: some View {
+        GridRow(alignment: .center) {
+            Text(point.label)
+                .font(.geistMono(13, relativeTo: .footnote))
+                .foregroundStyle(Color.bxMuted)
+                .frame(minHeight: 38)
+            Image(systemName: point.symbolName)
+                .symbolRenderingMode(.multicolor)
+                .font(.system(size: 17))
+                .frame(width: 24)
+                .accessibilityHidden(true)
+            Text(point.temperature)
+                .font(.geist(17, .medium, relativeTo: .body))
+                .foregroundStyle(Color.bxInk)
+            HStack {
+                Text(point.condition)
+                    .font(.geist(14, relativeTo: .footnote))
+                    .foregroundStyle(Color.bxMuted)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                if let chance = point.precipitationChance {
+                    Text("\(chance)%")
+                        .font(.geistMono(12, relativeTo: .caption))
+                        .foregroundStyle(Color.bxMuted)
+                        .accessibilityLabel("\(chance) percent chance of rain")
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Now on WQXR
+
+/// Top-bar pill: pulsing dot, "NOW ON WQXR", and the piece panning slowly. Opens the playlist.
+struct NowPlayingPill: View {
+    @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let playing: BexsonAPI.NowPlaying
+
+    @State private var pulse = false
+    @State private var pan = false
+    @State private var textWidth: CGFloat = 0
+    private let window: CGFloat = 128
+
+    private var line: String {
+        let composer = playing.composer.split(separator: " ").last.map(String.init) ?? playing.composer
+        return [composer, playing.title, playing.performer].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        Button { openURL(playing.playlistUrl) } label: {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(Color.bxAccent)
+                    .frame(width: 8, height: 8)
+                    .background {
+                        Circle()
+                            .stroke(Color.bxAccent.opacity(pulse ? 0 : 0.45), lineWidth: pulse ? 6 : 0)
+                            .scaleEffect(pulse ? 1.8 : 1)
+                    }
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("NOW ON WQXR")
+                        .font(.geistMono(10, relativeTo: .caption2))
+                        .tracking(0.8)
+                        .foregroundStyle(Color.bxMuted)
+                    Text(line)
+                        .font(.geist(13, relativeTo: .footnote))
+                        .foregroundStyle(Color.bxInk)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .background(GeometryReader { geo in
+                            Color.clear.onAppear { textWidth = geo.size.width }
+                                .onChange(of: line) { _, _ in textWidth = geo.size.width }
+                        })
+                        .offset(x: pan ? -max(0, textWidth - window + 12) : 0)
+                        .frame(width: window, alignment: .leading)
+                        .clipped()
+                        .mask(LinearGradient(stops: [
+                            .init(color: .clear, location: 0), .init(color: .black, location: 0.04),
+                            .init(color: .black, location: 0.9), .init(color: .clear, location: 1),
+                        ], startPoint: .leading, endPoint: .trailing))
+                }
+            }
+            .padding(.leading, 14)
+            .padding(.trailing, 14)
+            .frame(minHeight: Spacing.tapTarget)
+            .background(Color.bxSurface, in: Capsule())
+            .bxPill(Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Now on WQXR: \(playing.composer), \(playing.title)\(playing.performer.map { ", \($0)" } ?? "")")
+        .accessibilityHint("Opens the WQXR playlist")
+        .accessibilityAddTraits(.isLink)
+        .task(id: line) {
+            guard !reduceMotion else { pulse = false; pan = false; return }
+            withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { pulse = true }
+            pan = false
+            try? await Task.sleep(for: .seconds(2))
+            while !Task.isCancelled {
+                let distance = max(0, textWidth - window + 12)
+                guard distance > 0 else { try? await Task.sleep(for: .seconds(5)); continue }
+                let seconds = Double(distance) / 18
+                withAnimation(.easeInOut(duration: seconds)) { pan = true }
+                try? await Task.sleep(for: .seconds(seconds + 2))
+                withAnimation(.easeInOut(duration: seconds)) { pan = false }
+                try? await Task.sleep(for: .seconds(seconds + 2))
+            }
         }
     }
 }

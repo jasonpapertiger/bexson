@@ -14,7 +14,21 @@ final class WeatherModel {
         var high: String
         var low: String
         var accessibilityCondition: String
+        /// Forecast at the times the family cares about (8:30 am drop-off, 3 pm pickup).
+        var checkpoints: [Checkpoint] = []
     }
+
+    struct Checkpoint: Equatable, Sendable, Identifiable {
+        var label: String        // "8:30 am" or "Tomorrow 8:30 am"
+        var temperature: String
+        var symbolName: String
+        var condition: String
+        var precipitationChance: Int?
+        var id: String { label }
+    }
+
+    /// Hour and minute of each checkpoint.
+    static let checkpointTimes: [(hour: Int, minute: Int)] = [(8, 30), (15, 0)]
 
     struct Attribution: Equatable, Sendable {
         var markLight: URL
@@ -50,7 +64,8 @@ final class WeatherModel {
                 summary: Self.summary(current: current, hourly: hourly),
                 high: today.map { Self.degrees($0.highTemperature) } ?? "–",
                 low: today.map { Self.degrees($0.lowTemperature) } ?? "–",
-                accessibilityCondition: current.condition.description
+                accessibilityCondition: current.condition.description,
+                checkpoints: Self.checkpoints(hourly: hourly)
             )
             let attr = try await service.attribution
             attribution = Attribution(markLight: attr.combinedMarkLightURL, markDark: attr.combinedMarkDarkURL,
@@ -75,6 +90,40 @@ final class WeatherModel {
             text += ", \(wet.precipitation.description.lowercased()) after \(DateText.time(wet.date).replacingOccurrences(of: ":00", with: ""))"
         }
         return text
+    }
+
+    /// Temperature at each checkpoint: today's if it's still ahead, otherwise tomorrow's.
+    /// 8:30 is interpolated between the 8 am and 9 am hours.
+    static func checkpoints(hourly: Forecast<HourWeather>, now: Date = .now,
+                            calendar: Calendar = .current) -> [Checkpoint] {
+        checkpointTimes.compactMap { time in
+            guard var target = calendar.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: now) else { return nil }
+            var isTomorrow = false
+            if target < now.addingTimeInterval(-15 * 60) {
+                target = calendar.date(byAdding: .day, value: 1, to: target) ?? target
+                isTomorrow = true
+            }
+            let hours = hourly.forecast
+            guard let before = hours.last(where: { $0.date <= target }) else { return nil }
+            let after = hours.first(where: { $0.date > target })
+            var celsius = before.temperature.converted(to: .celsius).value
+            if let after {
+                let span = after.date.timeIntervalSince(before.date)
+                if span > 0 {
+                    let t = target.timeIntervalSince(before.date) / span
+                    celsius += (after.temperature.converted(to: .celsius).value - celsius) * t
+                }
+            }
+            let chance = Int((before.precipitationChance * 100).rounded())
+            let timeText = DateText.time(target).replacingOccurrences(of: ":00", with: "")
+            return Checkpoint(
+                label: isTomorrow ? "Tomorrow \(timeText)" : timeText,
+                temperature: degrees(Measurement(value: celsius, unit: UnitTemperature.celsius)),
+                symbolName: before.symbolName,
+                condition: sentenceCase(before.condition.description),
+                precipitationChance: chance >= 20 ? chance : nil
+            )
+        }
     }
 
     static func degrees(_ value: Measurement<UnitTemperature>) -> String {
@@ -114,7 +163,13 @@ final class WeatherModel {
     static func preview() -> WeatherModel {
         let model = WeatherModel()
         model.snapshot = Snapshot(temperature: "52°", symbolName: "cloud.sun.fill", summary: "Partly cloudy, rain after 4 pm",
-                                  high: "58°", low: "44°", accessibilityCondition: "Partly cloudy")
+                                  high: "58°", low: "44°", accessibilityCondition: "Partly cloudy",
+                                  checkpoints: [
+                                      Checkpoint(label: "Tomorrow 8:30 am", temperature: "46°", symbolName: "sun.max.fill",
+                                                 condition: "Sunny", precipitationChance: nil),
+                                      Checkpoint(label: "3 pm", temperature: "57°", symbolName: "cloud.rain.fill",
+                                                 condition: "Light rain", precipitationChance: 60),
+                                  ])
         model.state = .loaded
         model.lastLoad = .now
         return model
