@@ -160,7 +160,7 @@ Editing is a direct Supabase update on `todos`. **Undo** is `delete from todos w
 Request:
 ```json
 {
-  "threadId": "uuid (optional; omit to start a new thread)",
+  "threadId": "uuid (optional; omit to continue your one chat, created on first use)",
   "text": "string, 1-8000 chars (required)",
   "attachments": [
     { "kind": "photo", "storagePath": "<household_id>/<user_id>/<file>.jpg" },
@@ -172,6 +172,7 @@ Request:
 ```
 - `attachments`: optional, max 5. Upload files first to the private `memory-files` bucket at
   `<household_id>/<your auth user id>/<filename>`. Photos: jpeg/png/gif/webp ≤ 5 MB. PDFs ≤ 20 MB.
+- One continuous chat per parent. Claude sees only the last 6 hours of it (up to 12 messages) as conversation; older context comes from memory.
 - `deep`: optional; `true` = "Think it through" (uses Opus).
 - `replyToQuestionId`: optional; the user tapped a question card and is answering it in their own words. Bexson saves what the reply settles, then closes the question (`status: "resolved"`, `resolution.choice: "reply"`) and sends `question_resolved`.
 

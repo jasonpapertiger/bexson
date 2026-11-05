@@ -15,14 +15,7 @@ struct ChatView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TopBar(title: "Chat", onSidebar: { router.isSidebarOpen = true }) {
-                if mode == .questions || !chat.items.isEmpty {
-                    NewChatButton {
-                        chat.newChat()
-                        router.go(.chat)
-                    }
-                }
-            }
+            TopBar(title: "Chat", onSidebar: { router.isSidebarOpen = true })
 
             Group {
                 switch mode {
@@ -66,7 +59,14 @@ private struct ThreadList: View {
                     if chat.items.isEmpty {
                         EmptyThread()
                     }
-                    ForEach(chat.items) { item in
+                    ForEach(Array(chat.items.enumerated()), id: \.element.id) { index, item in
+                        if startsNewDay(at: index) {
+                            Text(DateText.relativeDay(item.date))
+                                .bxType(.meta)
+                                .foregroundStyle(Color.bxMuted)
+                                .frame(maxWidth: .infinity)
+                                .accessibilityAddTraits(.isHeader)
+                        }
                         switch item.role {
                         case .user: UserMessage(item: item)
                         case .assistant: BexsonMessage(item: item, chat: chat)
@@ -86,6 +86,16 @@ private struct ThreadList: View {
                 withAnimation(Motion.dim) { proxy.scrollTo("bottom", anchor: .bottom) }
             }
         }
+    }
+}
+
+extension ThreadList {
+    /// One continuous chat spans days: show "Today" / "Yesterday" / "Nov 20" where the day changes.
+    fileprivate func startsNewDay(at index: Int) -> Bool {
+        let items = chat.items
+        guard index < items.count else { return false }
+        guard index > 0 else { return true }
+        return !Calendar.current.isDate(items[index].date, inSameDayAs: items[index - 1].date)
     }
 }
 

@@ -53,7 +53,7 @@ final class ChatModel {
 
     // MARK: - History
 
-    /// Loads the most recent thread (threads are private to the parent who started them).
+    /// Loads this parent's one continuous chat (threads are private to their owner): the newest 200 messages.
     func loadLatest(app: AppModel) async {
         guard !hasLoaded, let client = app.client else { return }
         hasLoaded = true
@@ -65,11 +65,11 @@ final class ChatModel {
             let rows: [ChatMessageRow] = try await client.from("chat_messages")
                 .select("id,role,text,citations,cards,memory_updates,created_at")
                 .eq("thread_id", value: thread.id)
-                .order("created_at")
+                .order("created_at", ascending: false)
                 .limit(200)
                 .execute().value
             threadID = thread.id
-            items = rows.map { row in
+            items = rows.reversed().map { row in
                 Item(id: row.id, role: row.role == "user" ? .user : .assistant, text: row.text,
                      date: row.createdAt ?? .now, citations: row.citations, todoIDs: row.todoIDs,
                      memoryUpdates: row.memoryUpdates)
@@ -77,16 +77,6 @@ final class ChatModel {
         } catch {
             hasLoaded = false
         }
-    }
-
-    func newChat() {
-        streamTask?.cancel()
-        items = []
-        threadID = nil
-        draft = ""
-        pending = []
-        replyingTo = nil
-        isSending = false
     }
 
     /// Starts a free-text reply to one of Bexson's questions.

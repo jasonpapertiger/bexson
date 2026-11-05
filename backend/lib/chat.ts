@@ -45,6 +45,9 @@ export type ChatBody = z.infer<typeof ChatBodySchema>;
 
 const MAX_TOOL_ROUNDS = 5;
 const HISTORY_LIMIT = 12;
+// One continuous chat per parent: only recent turns count as conversation context.
+// Anything older reaches Claude through memory retrieval instead.
+export const HISTORY_WINDOW_MS = 6 * 60 * 60 * 1000;
 
 export function parseChatBody(raw: unknown): ChatBody {
   const parsed = ChatBodySchema.safeParse(raw);
@@ -126,10 +129,22 @@ export async function runChat(auth: AuthContext, body: ChatBody, out: SseWriter)
   if (threadId) {
     const { data: thread } = await db.from("chat_threads").select("id").eq("id", threadId).maybeSingle();
     if (!thread) throw new HttpError(404, "thread_not_found", "That conversation is gone.");
+  } else {
+    // Each parent has one continuous chat (RLS limits threads to the caller's own).
+    const { data: latest } = await db
+      .from("chat_threads")
+      .select("id")
+      .order("updated_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    threadId = (latest?.id as string | undefined) ?? null;
+  }
+  if (threadId) {
     const { data: rows } = await db
       .from("chat_messages")
       .select("role, text")
       .eq("thread_id", threadId)
+      .gte("created_at", new Date(now.getTime() - HISTORY_WINDOW_MS).toISOString())
       .order("created_at", { ascending: false })
       .limit(HISTORY_LIMIT);
     history = ((rows ?? []) as { role: "user" | "assistant"; text: string }[]).reverse();
