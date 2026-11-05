@@ -129,7 +129,7 @@ struct TodoCard: View {
                 }
                 .padding(.leading, -10)
                 TextField("New to-do", text: $todo.title, axis: .vertical)
-                    .font(.geist(inChat ? 17 : 20, inChat ? .regular : .medium, relativeTo: .title3))
+                    .font(.geist(inChat ? 16 : 20, inChat ? .regular : .medium, relativeTo: inChat ? .body : .title3))
                     .tracking(inChat ? 0 : -0.3)
                     .foregroundStyle(Color.bxInk)
                     .focused($focus, equals: .title)
@@ -211,7 +211,7 @@ struct TodoCard: View {
                     }
                 }
             }
-            .padding(.leading, inChat ? 36 : 28)
+            .padding(.leading, inChat ? 0 : 28)
 
             if showsAssignMenu {
                 AssignMenu(selected: todo.assigneeID) { personID in
