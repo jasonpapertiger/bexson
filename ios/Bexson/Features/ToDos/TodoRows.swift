@@ -135,6 +135,12 @@ struct TodoCard: View {
                     .focused($focus, equals: .title)
                     .submitLabel(.done)
                     .onSubmit { onClose?() }
+                    // A wrapping field turns Return into a line break: treat it as Done instead.
+                    .onChange(of: todo.title) { _, title in
+                        guard title.contains(where: \.isNewline) else { return }
+                        todo.title = title.filter { !$0.isNewline }
+                        onClose?()
+                    }
                     .frame(minHeight: Spacing.tapTarget)
                 if inChat, let list = model.list(todo.listID) {
                     HStack(spacing: 6) {

@@ -10,6 +10,8 @@ struct ToDosView: View {
     let listID: UUID
 
     @State private var openID: UUID?
+    /// Row order frozen while a card is open, so editing its date doesn't make it jump.
+    @State private var frozenOrder: [UUID]?
     @State private var showsWhen = false
     @State private var filter: UUID?
     @State private var showsCompleted = false
@@ -62,7 +64,15 @@ struct ToDosView: View {
         }
         .animation(Motion.sheet(reduceMotion: reduceMotion), value: showsWhen)
         .animation(Motion.dim, value: openID)
-        .onChange(of: openID) { _, newValue in router.isEditingTodo = newValue != nil }
+        .onChange(of: openID) { old, newValue in
+            router.isEditingTodo = newValue != nil
+            if newValue == nil {
+                withAnimation(Motion.sheet) { frozenOrder = nil }
+            } else if old == nil {
+                frozenOrder = nil
+                frozenOrder = openTodos.map(\.id)
+            }
+        }
         .onChange(of: listID) { _, _ in close() }
         .onAppear {
             if router.newTodoInList == listID {
@@ -71,7 +81,7 @@ struct ToDosView: View {
             }
         }
         .onDisappear {
-            if let openID { model.commit(openID) }
+            if let openID { model.commitAfterClose(openID) }
             router.isEditingTodo = false
         }
         .confirmationDialog("Delete \(list?.name ?? "this list")?", isPresented: $confirmsDeleteList, titleVisibility: .visible) {
@@ -143,6 +153,8 @@ struct ToDosView: View {
                 .padding(.horizontal, Spacing.page)
                 .padding(.top, 14)
                 .opacity(dim)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
                 .onTapGesture { close() }
 
                 ScrollView(.horizontal) {
@@ -192,6 +204,13 @@ struct ToDosView: View {
                 .padding(.horizontal, Spacing.page)
             }
             .padding(.bottom, 140)
+            // Tapping any empty part of the page closes an open card.
+            .background {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { if openID != nil { close() } }
+            }
+            .frame(minHeight: 600, alignment: .top)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -313,7 +332,10 @@ struct ToDosView: View {
 
     private func closeWhen(_ id: UUID) {
         showsWhen = false
-        model.commit(id)
+        // The card is still open: save a titled to-do, but never discard an untitled draft here.
+        if let todo = model.todo(id), !todo.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            model.commit(id)
+        }
     }
 
     // MARK: Data
@@ -325,7 +347,12 @@ struct ToDosView: View {
     }
 
     private var openTodos: [Todo] {
-        let sorted = filtered.filter { !$0.isDone || $0.id == openID }.sortedByUrgency()
+        let candidates = filtered.filter { !$0.isDone || $0.id == openID }
+        if let frozenOrder {
+            let rank = Dictionary(uniqueKeysWithValues: frozenOrder.enumerated().map { ($1, $0) })
+            return candidates.sorted { (rank[$0.id] ?? -1) < (rank[$1.id] ?? -1) }
+        }
+        let sorted = candidates.sortedByUrgency()
         // Keep a freshly created draft at the top.
         return sorted.filter { $0.title.isEmpty } + sorted.filter { !$0.title.isEmpty }
     }
@@ -351,12 +378,12 @@ struct ToDosView: View {
     }
 
     private func toggleOpen(_ id: UUID) {
-        if let openID { model.commit(openID) }
+        if let openID { model.commitAfterClose(openID) }
         openID = openID == id ? nil : id
     }
 
     private func close() {
-        if let openID { model.commit(openID) }
+        if let openID { model.commitAfterClose(openID) }
         openID = nil
         showsWhen = false
     }
@@ -415,9 +442,9 @@ struct ToDosView: View {
     }
 
     private func addTodo() {
-        if let openID { model.commit(openID) }
+        if let openID { model.commitAfterClose(openID) }
         let draft = model.makeDraft(in: listID)
-        model.edit(draft)
+        model.insertDraft(draft)
         openID = draft.id
     }
 }

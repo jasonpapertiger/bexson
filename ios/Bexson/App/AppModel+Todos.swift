@@ -17,13 +17,18 @@ extension AppModel {
         persist(todo)
     }
 
-    /// Live edit (typing): updates now, saves after a short pause.
+    /// Adds a blank draft (not saved until it has a title).
+    func insertDraft(_ todo: Todo) {
+        guard self.todo(todo.id) == nil else { return }
+        todos.append(todo)
+    }
+
+    /// Live edit (typing): updates now, saves after a short pause. Only updates a to-do that
+    /// still exists, so a text field's last write after its card closed can't bring it back.
     func edit(_ todo: Todo) {
-        if let index = todos.firstIndex(where: { $0.id == todo.id }) {
-            todos[index] = todo
-        } else {
-            todos.append(todo)
-        }
+        guard let index = todos.firstIndex(where: { $0.id == todo.id }) else { return }
+        guard todos[index] != todo else { return }
+        todos[index] = todo
         pendingSaves[todo.id]?.cancel()
         pendingSaves[todo.id] = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(600))
@@ -32,12 +37,26 @@ extension AppModel {
         }
     }
 
+    /// Saves a card that just closed, after its text field has delivered its last edit
+    /// (a focused field can hand over its final text only as it resigns).
+    func commitAfterClose(_ id: UUID) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(80))
+            commit(id)
+        }
+    }
+
     /// Saves any pending edit now (when a card closes).
     func commit(_ id: UUID) {
         pendingSaves[id]?.cancel()
         pendingSaves[id] = nil
-        guard let todo = todo(id) else { return }
-        if todo.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        guard var todo = todo(id) else { return }
+        let trimmed = todo.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed != todo.title, !trimmed.isEmpty {
+            todo.title = trimmed
+            if let index = todos.firstIndex(where: { $0.id == id }) { todos[index] = todo }
+        }
+        if trimmed.isEmpty {
             // A cleared title deletes the to-do, on the server too if it was ever saved.
             if persistedTodoIDs.contains(id) { delete(todo) } else { todos.removeAll { $0.id == id } }
         } else {
