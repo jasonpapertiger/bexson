@@ -7,6 +7,8 @@ struct UpcomingView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State private var selection = BulkSelection()
+    @State private var addsItem = false
 
     private let calendar = Calendar.current
 
@@ -14,9 +16,7 @@ struct UpcomingView: View {
         let store = CalendarStore.shared
         VStack(spacing: 0) {
             TopBar(onBack: { router.back() }) {
-                PlusButton(label: "New event") {
-                    router.eventSheet = .edit(.draft(on: selectedDay), isNew: true)
-                }
+                PlusButton(label: "Add a to-do or event") { addsItem = true }
             }
 
             ScrollView {
@@ -90,7 +90,7 @@ struct UpcomingView: View {
                     .padding(.top, 6)
 
                     ForEach(sectionDays, id: \.self) { day in
-                        CalendarDaySection(day: day)
+                        CalendarDaySection(day: day, selection: selection)
                             .padding(.top, 20)
                     }
                 }
@@ -101,7 +101,28 @@ struct UpcomingView: View {
             .scrollIndicators(.hidden)
         }
         .overlay(alignment: .bottom) { BottomFade().ignoresSafeArea(edges: .bottom) }
-        .animation(Motion.fill, value: calendar.isDateInToday(selectedDay))
+        .overlay(alignment: .bottom) {
+            if selection.isActive {
+                BulkActionBar(selection: selection)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+        }
+        .animation(Motion.fill, value: selection.isActive)
+        .onChange(of: selection.isActive) { _, active in router.isSelecting = active }
+        .onDisappear { selection.clear(); router.isSelecting = false }
+        .sheet(isPresented: $addsItem) {
+            AddItemSheet(todoDraft: todoDraft, eventDraft: .draft(on: selectedDay))
+                .presentationDetents([.large])
+                .presentationBackground(Color.bxBg)
+        }
+    }
+
+    /// A new to-do on the selected day, in the first list.
+    private var todoDraft: Todo {
+        var draft = model.makeDraft(in: model.lists.first?.id ?? UUID())
+        draft.dueDate = DayString.string(from: selectedDay)
+        return draft
     }
 
     /// The selected day and the 13 after it, then later days that have something (up to 3 months).
@@ -181,6 +202,7 @@ private struct CalendarDaySection: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     let day: Date
+    let selection: BulkSelection
     private let calendar = Calendar.current
 
     var body: some View {
@@ -204,13 +226,21 @@ private struct CalendarDaySection: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(events) { event in
-                        EventRow(event: event, isNext: event.id == nextID,
-                                 isPast: !event.isAllDay && event.end < now)
+                        SelectableRow(isSelecting: selection.isActive, isSelected: selection.eventIDs.contains(event.id),
+                                      toggle: { selection.toggleEvent(event.id) }) {
+                            EventRow(event: event, isNext: event.id == nextID,
+                                     isPast: !event.isAllDay && event.end < now)
+                        }
                     }
                 }
                 .padding(.top, 4)
                 VStack(spacing: 0) {
-                    ForEach(todos) { todo in UpcomingTodoRow(todo: todo) }
+                    ForEach(todos) { todo in
+                        SelectableRow(isSelecting: selection.isActive, isSelected: selection.todoIDs.contains(todo.id),
+                                      toggle: { selection.toggleTodo(todo.id) }) {
+                            UpcomingTodoRow(todo: todo)
+                        }
+                    }
                 }
                 .padding(.top, events.isEmpty ? 0 : 2)
             }
@@ -254,6 +284,7 @@ private struct UpcomingTodoRow: View {
             .padding(.leading, -12)
 
             Button {
+                guard !SwipeGuard.justSwiped else { return }
                 router.openTodoID = todo.id
                 router.go(.list(todo.listID))
             } label: {

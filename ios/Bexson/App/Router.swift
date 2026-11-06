@@ -39,6 +39,8 @@ final class Router {
     var chatDraft: String?
     /// While a to-do is open, its action pill replaces the Chat button.
     var isEditingTodo = false
+    /// While rows are selected, the bulk action bar replaces the Chat button.
+    var isSelecting = false
     /// Set by Home's + menu: the list page opens with a new to-do ready to type.
     var newTodoInList: UUID?
     /// Event detail or editor, shown as a sheet over any page.

@@ -62,7 +62,7 @@ struct TodoRow: View {
             }
             .padding(.leading, -12)
 
-            Button(action: onOpen) {
+            Button { if !SwipeGuard.justSwiped { onOpen() } } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline, spacing: 7) {
                         Text(todo.title.isEmpty ? "New to-do" : todo.title)

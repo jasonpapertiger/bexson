@@ -12,6 +12,7 @@ struct ToDosView: View {
     @State private var openID: UUID?
     /// Row order frozen while a card is open, so editing its date doesn't make it jump.
     @State private var frozenOrder: [UUID]?
+    @State private var selection = BulkSelection()
     @State private var showsWhen = false
     @State private var filter: UUID?
     @State private var showsCompleted = false
@@ -52,6 +53,12 @@ struct ToDosView: View {
 
             BottomFade(height: 120).ignoresSafeArea(edges: .bottom)
 
+            if selection.isActive {
+                BulkActionBar(selection: selection)
+                    .padding(.bottom, 12)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
+
             if openID != nil && !showsWhen {
                 actionPill
                     .padding(.bottom, 12)
@@ -74,6 +81,8 @@ struct ToDosView: View {
             }
         }
         .onChange(of: listID) { _, _ in close() }
+        .animation(Motion.fill, value: selection.isActive)
+        .onChange(of: selection.isActive) { _, active in router.isSelecting = active }
         .onAppear {
             if router.newTodoInList == listID {
                 router.newTodoInList = nil
@@ -83,6 +92,8 @@ struct ToDosView: View {
         }
         .onChange(of: router.openTodoID) { _, _ in openRequestedTodo() }
         .onDisappear {
+            selection.clear()
+            router.isSelecting = false
             if let openID { model.commitAfterClose(openID) }
             router.isEditingTodo = false
         }
@@ -200,8 +211,11 @@ struct ToDosView: View {
                                 .padding(.bottom, 10)
                                 .transition(.opacity)
                         } else {
-                            TodoRow(todo: todo, emphasized: todo.id == urgent) { toggleOpen(todo.id) }
-                                .opacity(dim)
+                            SelectableRow(isSelecting: selection.isActive, isSelected: selection.todoIDs.contains(todo.id),
+                                          toggle: { selectTodo(todo.id) }) {
+                                TodoRow(todo: todo, emphasized: todo.id == urgent) { toggleOpen(todo.id) }
+                            }
+                            .opacity(dim)
                         }
                     }
 
@@ -428,6 +442,12 @@ struct ToDosView: View {
         .background(Color.bxSurface, in: Capsule())
         .bxPill(Capsule())
         .padding(.vertical, 4)
+    }
+
+    /// Selecting closes an open card first (Things-style).
+    private func selectTodo(_ id: UUID) {
+        if openID != nil { close() }
+        selection.toggleTodo(id)
     }
 
     /// Opens the to-do Today asked for (if it's in this list).

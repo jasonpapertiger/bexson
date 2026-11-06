@@ -8,8 +8,11 @@ struct NewTodoSheet: View {
     @State private var showsWhen = false
     @FocusState private var titleFocused: Bool
 
-    init(draft: Todo) {
+    private let showsTitle: Bool
+
+    init(draft: Todo, showsTitle: Bool = true) {
         _draft = State(initialValue: draft)
+        self.showsTitle = showsTitle
     }
 
     private var canAdd: Bool {
@@ -18,16 +21,20 @@ struct NewTodoSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            if showsTitle {
             HStack {
-                Text("New to-do")
-                    .font(.geist(17, .medium, relativeTo: .headline))
-                    .foregroundStyle(Color.bxInk)
-                    .accessibilityAddTraits(.isHeader)
+                if showsTitle {
+                    Text("New to-do")
+                        .font(.geist(17, .medium, relativeTo: .headline))
+                        .foregroundStyle(Color.bxInk)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Spacer()
                 Button("Cancel") { dismiss() }
                     .font(.geist(16, relativeTo: .body))
                     .foregroundStyle(Color.bxMuted)
                     .frame(minHeight: Spacing.tapTarget)
+            }
             }
 
             TextField("What needs doing?", text: $draft.title, axis: .vertical)

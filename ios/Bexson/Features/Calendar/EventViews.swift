@@ -45,7 +45,7 @@ struct EventRow: View {
     /// All-day: a soft strip tinted with the calendar's color, no time. The title lines up with timed rows.
     private var allDayBanner: some View {
         let swatch = CalendarStore.shared.calendar(event.calendarID)?.swatch ?? .bxMuted
-        return Button { router.eventSheet = .detail(event.id) } label: {
+        return Button { if !SwipeGuard.justSwiped { router.eventSheet = .detail(event.id) } } label: {
             HStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: 2.5)
                     .fill(swatch)
@@ -79,7 +79,7 @@ struct EventRow: View {
 
     private var timedRow: some View {
         let store = CalendarStore.shared
-        return Button { router.eventSheet = .detail(event.id) } label: {
+        return Button { if !SwipeGuard.justSwiped { router.eventSheet = .detail(event.id) } } label: {
             HStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: 2)
                     .fill(store.calendar(event.calendarID)?.swatch ?? .bxMuted)
@@ -133,7 +133,7 @@ struct EventLine: View {
 
     var body: some View {
         let color = CalendarStore.shared.calendar(event.calendarID)?.swatch ?? .bxMuted
-        Button { router.eventSheet = .detail(event.id) } label: {
+        Button { if !SwipeGuard.justSwiped { router.eventSheet = .detail(event.id) } } label: {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(EventText.startLabel(event))
                     .font(.geist(14, .medium, relativeTo: .footnote))
@@ -313,10 +313,12 @@ struct EventEditorSheet: View {
     @State private var confirmsDelete = false
     @FocusState private var titleFocused: Bool
     let isNew: Bool
+    private let showsTitle: Bool
 
-    init(event: CalendarEvent, isNew: Bool) {
+    init(event: CalendarEvent, isNew: Bool, showsTitle: Bool = true) {
         _event = State(initialValue: event)
         self.isNew = isNew
+        self.showsTitle = showsTitle
     }
 
     private var canSave: Bool {
@@ -326,13 +328,16 @@ struct EventEditorSheet: View {
     var body: some View {
         let store = CalendarStore.shared
         VStack(spacing: 0) {
+            if showsTitle {
             HStack {
                 Button("Cancel") { dismiss() }
                     .foregroundStyle(Color.bxMuted)
                 Spacer()
-                Text(isNew ? "New event" : "Edit event")
-                    .font(.geist(17, .medium, relativeTo: .headline))
-                    .foregroundStyle(Color.bxInk)
+                if showsTitle {
+                    Text(isNew ? "New event" : "Edit event")
+                        .font(.geist(17, .medium, relativeTo: .headline))
+                        .foregroundStyle(Color.bxInk)
+                }
                 Spacer()
                 Button("Save", action: save)
                     .font(.geist(16, .medium, relativeTo: .body))
@@ -343,6 +348,7 @@ struct EventEditorSheet: View {
             .frame(minHeight: Spacing.tapTarget)
             .padding(.horizontal, 20)
             .padding(.top, 8)
+            }
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -462,6 +468,18 @@ struct EventEditorSheet: View {
                     }
                     .padding(.top, 14)
 
+                    if !showsTitle {
+                        Button(action: save) {
+                            Text("Add event")
+                                .font(.geist(17, .medium, relativeTo: .body))
+                                .foregroundStyle(Color.bxOnAccent)
+                                .frame(maxWidth: .infinity, minHeight: 50)
+                                .background(Color.bxAccent.opacity(canSave ? 1 : 0.45), in: Capsule())
+                        }
+                        .buttonStyle(PressableStyle())
+                        .disabled(!canSave)
+                        .padding(.top, 22)
+                    }
                     if !isNew {
                         Button { confirmsDelete = true } label: {
                             Text("Delete event")
@@ -564,10 +582,11 @@ extension CalendarEvent {
         let store = CalendarStore.shared
         var start: Date
         if calendar.isDateInToday(day) {
+            // Next half hour, on the dot.
             let now = Date.now
-            let minute = calendar.component(.minute, from: now)
-            start = calendar.date(byAdding: .minute, value: minute < 30 ? 30 - minute : 60 - minute, to: now) ?? now
-            start = calendar.date(bySetting: .second, value: 0, of: start) ?? start
+            let parts = calendar.dateComponents([.hour, .minute], from: now)
+            let onHour = calendar.date(bySettingHour: parts.hour ?? 9, minute: 0, second: 0, of: now) ?? now
+            start = onHour.addingTimeInterval((parts.minute ?? 0) < 30 ? 1800 : 3600)
         } else {
             start = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
         }

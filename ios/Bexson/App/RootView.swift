@@ -139,6 +139,7 @@ struct MainShell: View {
 
     private var showsChatButton: Bool {
         if router.isHome { return true }
+        if router.isSelecting { return false }
         switch router.route {
         case .chat, .questions: return false
         case .list: return !router.isEditingTodo
