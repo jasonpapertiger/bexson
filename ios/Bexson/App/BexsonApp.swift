@@ -55,6 +55,7 @@ struct BexsonApp: App {
         case "chat": return .chat
         case "questions": return .questions
         case "calendar": return .calendar
+        case "upcoming": return .upcoming
         case "list": return .list(SampleData.familyList.id)
         case "person": return .person(SampleData.theo.id)
         case "settings": return .settings

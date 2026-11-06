@@ -112,6 +112,7 @@ struct MainShell: View {
         case .list(let id): ToDosView(listID: id)
         case .person(let id): PersonView(personID: id)
         case .settings: SettingsView()
+        case .upcoming: UpcomingView()
         }
     }
 

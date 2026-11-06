@@ -5,6 +5,7 @@ import SwiftUI
 /// Screens reachable from the Home menu. There is no tab bar.
 enum Route: Hashable, Sendable {
     case today
+    case upcoming
     case calendar
     case chat
     case questions

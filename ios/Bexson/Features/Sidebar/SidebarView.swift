@@ -189,6 +189,10 @@ struct SidebarView: View {
                 if dueCount > 0 { SidebarCount("\(dueCount)") }
             }
             SidebarDivider()
+            SidebarRow(isCurrent: router.route == .upcoming, action: { router.go(.upcoming) }) {
+                Image(systemName: "calendar.badge.clock").font(.system(size: 18)).foregroundStyle(Color.bxAccent)
+            } title: { Text("Upcoming") } trailing: { EmptyView() }
+            SidebarDivider()
             SidebarRow(isCurrent: router.route == .calendar, action: { router.go(.calendar) }) {
                 Image(systemName: "calendar").font(.system(size: 19)).foregroundStyle(Color.bxInk)
             } title: { Text("Calendar") } trailing: { EmptyView() }
