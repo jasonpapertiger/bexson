@@ -88,16 +88,8 @@ struct TodoRow: View {
             .accessibilityHint("Opens the to-do")
 
             if !todo.isDone {
-                Group {
-                    if let assignee = model.person(todo.assigneeID) {
-                        PersonAvatar(person: assignee, size: 26)
-                            .accessibilityHidden(false)
-                            .accessibilityLabel("Assigned to \(assignee.displayName)")
-                    } else {
-                        EmptyAvatar(size: 26).accessibilityLabel("Not assigned")
-                    }
-                }
-                .padding(.top, 12)
+                AssigneeAvatarMenu(todo: todo, size: 26)
+                    .padding(.top, 2)
             }
         }
         .padding(.top, 4)
@@ -246,6 +238,54 @@ struct TodoCard: View {
 }
 
 /// Inline "Assign to" menu: parents, then "Remove person".
+/// The person avatar on a to-do row. Tapping it picks who the to-do is assigned to.
+struct AssigneeAvatarMenu: View {
+    @Environment(AppModel.self) private var model
+    let todo: Todo
+    var size: CGFloat = 26
+    var ring: Color? = nil
+
+    var body: some View {
+        let assignee = model.person(todo.assigneeID)
+        Menu {
+            Section("Assign to") {
+                ForEach(model.people) { person in
+                    Button { assign(person.id) } label: {
+                        if person.id == todo.assigneeID {
+                            Label(person.displayName, systemImage: "checkmark")
+                        } else {
+                            Text(person.displayName)
+                        }
+                    }
+                }
+            }
+            if todo.assigneeID != nil {
+                Button(role: .destructive) { assign(nil) } label: { Label("Not assigned", systemImage: "person.slash") }
+            }
+        } label: {
+            Group {
+                if let assignee {
+                    PersonAvatar(person: assignee, size: size, ring: ring)
+                } else {
+                    EmptyAvatar(size: size)
+                }
+            }
+            .frame(width: Spacing.tapTarget, height: Spacing.tapTarget)
+            .contentShape(Rectangle())
+        }
+        .padding(.trailing, -(Spacing.tapTarget - size) / 2)
+        .accessibilityLabel(assignee.map { "Assigned to \($0.displayName)" } ?? "Not assigned")
+        .accessibilityHint("Changes who this is assigned to")
+    }
+
+    private func assign(_ id: UUID?) {
+        guard id != todo.assigneeID else { return }
+        var updated = todo
+        updated.assigneeID = id
+        model.save(updated)
+    }
+}
+
 struct AssignMenu: View {
     @Environment(AppModel.self) private var model
     let selected: UUID?

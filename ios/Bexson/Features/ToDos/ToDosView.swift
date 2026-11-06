@@ -79,7 +79,9 @@ struct ToDosView: View {
                 router.newTodoInList = nil
                 addTodo()
             }
+            openRequestedTodo()
         }
+        .onChange(of: router.openTodoID) { _, _ in openRequestedTodo() }
         .onDisappear {
             if let openID { model.commitAfterClose(openID) }
             router.isEditingTodo = false
@@ -155,7 +157,10 @@ struct ToDosView: View {
                 .opacity(dim)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                .onTapGesture { close() }
+                .onTapGesture {
+                    endRename()
+                    close()
+                }
 
                 ScrollView(.horizontal) {
                     HStack(spacing: 2) {
@@ -172,6 +177,7 @@ struct ToDosView: View {
                 .padding(.top, 10)
                 .padding(.bottom, 4)
                 .opacity(dim)
+                .simultaneousGesture(TapGesture().onEnded { endRename() })
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Show to-dos for")
 
@@ -208,7 +214,10 @@ struct ToDosView: View {
             .background {
                 Color.clear
                     .contentShape(Rectangle())
-                    .onTapGesture { if openID != nil { close() } }
+                    .onTapGesture {
+                        endRename()
+                        if openID != nil { close() }
+                    }
             }
             .frame(minHeight: 600, alignment: .top)
         }
@@ -378,6 +387,7 @@ struct ToDosView: View {
     }
 
     private func toggleOpen(_ id: UUID) {
+        endRename()
         if let openID { model.commitAfterClose(openID) }
         openID = openID == id ? nil : id
     }
@@ -418,6 +428,19 @@ struct ToDosView: View {
         .background(Color.bxSurface, in: Capsule())
         .bxPill(Capsule())
         .padding(.vertical, 4)
+    }
+
+    /// Opens the to-do Today asked for (if it's in this list).
+    private func openRequestedTodo() {
+        guard let id = router.openTodoID, model.todo(id)?.listID == listID else { return }
+        router.openTodoID = nil
+        if let openID, openID != id { model.commitAfterClose(openID) }
+        openID = id
+    }
+
+    /// Ends title editing (hides the cursor) when the user taps anywhere else.
+    private func endRename() {
+        if isRenaming { nameFocused = false }
     }
 
     private func startRename() {

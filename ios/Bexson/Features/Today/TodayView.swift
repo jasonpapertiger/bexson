@@ -292,8 +292,6 @@ struct NowPlayingPill: View {
     let playing: BexsonAPI.NowPlaying
 
     @State private var pan = false
-    /// One short ring pulse every 12 s; a constant pulse cost ~6% CPU just to blink a dot.
-    @State private var ring = false
     @State private var textWidth: CGFloat = 0
     private let window: CGFloat = 128
 
@@ -308,11 +306,6 @@ struct NowPlayingPill: View {
                 Circle()
                     .fill(Color.bxAccent)
                     .frame(width: 8, height: 8)
-                    .background {
-                        Circle()
-                            .stroke(Color.bxAccent.opacity(ring ? 0 : 0.45), lineWidth: ring ? 6 : 0)
-                            .scaleEffect(ring ? 1.8 : 1)
-                    }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("NOW ON WQXR")
                         .font(.geistMono(10, relativeTo: .caption2))
@@ -348,14 +341,6 @@ struct NowPlayingPill: View {
         .accessibilityLabel("Now on WQXR: \(playing.composer), \(playing.title)\(playing.performer.map { ", \($0)" } ?? "")")
         .accessibilityHint("Opens the WQXR playlist")
         .accessibilityAddTraits(.isLink)
-        .task(id: isActive) {
-            guard isActive, !reduceMotion else { return }
-            while !Task.isCancelled {
-                ring = false
-                withAnimation(.easeOut(duration: 1.4)) { ring = true }
-                try? await Task.sleep(for: .seconds(12))
-            }
-        }
         // Pans the title across once per piece, then rests at the start (no endless animation).
         .task(id: "\(line)|\(isActive)") {
             pan = false
@@ -379,6 +364,7 @@ struct NowPlayingPill: View {
 
 struct TodayTodoRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
     let todo: Todo
     var emphasized = false
 
@@ -388,21 +374,26 @@ struct TodayTodoRow: View {
                 withAnimation(Motion.fill) { model.toggleDone(todo) }
             }
             .padding(.leading, -11)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(todo.title)
-                    .font(.geist(17, emphasized ? .semibold : .regular, relativeTo: .body))
-                    .foregroundStyle(Color.bxInk)
-                TodoMetaLine(todo: todo, showsUnassigned: false)
+            // Tapping the to-do opens it for editing in its list.
+            Button {
+                router.openTodoID = todo.id
+                router.go(.list(todo.listID))
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(todo.title)
+                        .font(.geist(17, emphasized ? .semibold : .regular, relativeTo: .body))
+                        .foregroundStyle(Color.bxInk)
+                        .multilineTextAlignment(.leading)
+                    TodoMetaLine(todo: todo, showsUnassigned: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let assignee = model.person(todo.assigneeID) {
-                PersonAvatar(person: assignee, size: 24, ring: .bxBg)
-                    .accessibilityLabel("Assigned to \(assignee.displayName)")
-                    .accessibilityHidden(false)
-            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens the to-do to edit")
+            AssigneeAvatarMenu(todo: todo, size: 24, ring: .bxBg)
         }
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
     }
 }
 

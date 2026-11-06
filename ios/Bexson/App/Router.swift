@@ -28,6 +28,8 @@ final class Router {
     var isEditingTodo = false
     /// Set by Home's + menu: the list page opens with a new to-do ready to type.
     var newTodoInList: UUID?
+    /// Set from Today: the list page opens with this to-do's card open for editing.
+    var openTodoID: UUID?
 
     init(path: [Route] = [.today]) {
         self.path = path
@@ -71,6 +73,7 @@ final class Router {
         chatDraft = nil
         isEditingTodo = false
         newTodoInList = nil
+        openTodoID = nil
     }
 
     func openChat(draft: String? = nil) {
