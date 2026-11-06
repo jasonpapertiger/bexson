@@ -49,7 +49,8 @@ struct SidebarView: View {
         // While a new list is being made, tapping anywhere outside the form cancels it.
         // (Taps on the form itself are claimed by the form, so they don't get here.)
         .contentShape(Rectangle())
-        .onTapGesture { cancelNewList() }
+        // Only listens while the form is open, so it never slows down taps on Home's rows.
+        .gesture(TapGesture().onEnded { cancelNewList() }, including: isCreatingList ? .all : .subviews)
         .onChange(of: router.isHome) { _, isHome in if !isHome { cancelNewList() } }
         .overlay(alignment: .topTrailing) { addMenuLayer }
         .accessibilityElement(children: .contain)
