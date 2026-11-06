@@ -164,6 +164,7 @@ final class AppModel {
     private func resetData() {
         // Chat threads are private to each parent: never carry one over to the next sign-in.
         ChatModel.shared.reset()
+        CalendarStore.shared.reset()
         NowPlayingModel.shared.current = nil
         pendingSaves.values.forEach { $0.cancel() }
         pendingSaves = [:]

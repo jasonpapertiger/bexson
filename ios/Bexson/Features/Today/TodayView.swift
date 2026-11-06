@@ -26,12 +26,8 @@ struct TodayView: View {
                     GreetingCard(weather: weather)
                         .padding(.horizontal, -8)
 
-                    SectionHeader(title: "Calendar")
+                    TodayEvents()
                         .padding(.top, 26)
-                    Text("Calendars connect in the next update")
-                        .font(.geist(15, relativeTo: .subheadline))
-                        .foregroundStyle(Color.bxMuted)
-                        .padding(.top, 12)
 
                     todoSection
                         .padding(.top, 28)
@@ -100,6 +96,62 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(due) { todo in
                         TodayTodoRow(todo: todo, emphasized: todo.id == due.first?.id)
+                    }
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+}
+
+// MARK: - Today's events
+
+/// All-day first, then what's still ahead today (past events hidden). Four show; the rest fold under "View more".
+private struct TodayEvents: View {
+    @Environment(Router.self) private var router
+    @State private var showsAll = false
+    private let visibleCount = 4
+
+    var body: some View {
+        let now = Date.now
+        let events = CalendarStore.shared.events(on: now).filter { $0.isAllDay || $0.end > now }
+        let timedLeft = events.filter { !$0.isAllDay }.count
+        let nextID = events.first { !$0.isAllDay }?.id
+        VStack(alignment: .leading, spacing: 0) {
+            Button { router.go(.upcoming) } label: {
+                SectionHeader(title: "Calendar", detail: timedLeft == 0 ? "" : "\(timedLeft) left today", chevron: true)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens Upcoming")
+
+            if events.isEmpty {
+                Text("Nothing else today")
+                    .font(.geist(15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.bxMuted)
+                    .padding(.top, 12)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(showsAll ? events : Array(events.prefix(visibleCount))) { event in
+                        EventRow(event: event, isNext: event.id == nextID)
+                    }
+                    if events.count > visibleCount {
+                        Button {
+                            withAnimation(Motion.sheet) { showsAll.toggle() }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "chevron.down")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .rotationEffect(.degrees(showsAll ? 180 : 0))
+                                Text(showsAll ? "Show less" : "View \(events.count - visibleCount) more")
+                            }
+                            .font(.geist(14, relativeTo: .subheadline))
+                            .foregroundStyle(Color.bxMuted)
+                            .frame(maxWidth: .infinity, minHeight: Spacing.tapTarget, alignment: .leading)
+                            .padding(.leading, 36)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
                 .padding(.top, 4)

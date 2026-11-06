@@ -54,7 +54,7 @@ struct BexsonApp: App {
         switch UserDefaults.standard.string(forKey: "BexsonRoute") {
         case "chat": return .chat
         case "questions": return .questions
-        case "calendar": return .calendar
+        case "calendar": return .upcoming
         case "upcoming": return .upcoming
         case "list": return .list(SampleData.familyList.id)
         case "person": return .person(SampleData.theo.id)

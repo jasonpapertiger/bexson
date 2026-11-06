@@ -36,6 +36,9 @@ struct SettingsView: View {
                         .padding(.top, 30)
                     usageBlock.padding(.top, 12)
 
+                    SectionHeader(title: "Calendars", detail: "Sample data").padding(.top, 30)
+                    CalendarsSettings().padding(.top, 6)
+
                     SectionHeader(title: "Account").padding(.top, 30)
                     if let me = model.me {
                         HStack(spacing: 12) {
@@ -141,4 +144,32 @@ struct SettingsView: View {
 
 #Preview("Settings · Dark") {
     PreviewHost(scheme: .dark) { SettingsView() }
+}
+
+/// Connected calendars, each with a show/hide switch (same setting as the Upcoming filters).
+private struct CalendarsSettings: View {
+    var body: some View {
+        let store = CalendarStore.shared
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(store.calendars) { cal in
+                Toggle(isOn: Binding {
+                    !store.hiddenCalendarIDs.contains(cal.id)
+                } set: { _ in store.toggleVisibility(cal.id) }) {
+                    HStack(spacing: 12) {
+                        RoundedRectangle(cornerRadius: 4).fill(cal.swatch).frame(width: 14, height: 14)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(cal.name).font(.geist(16, relativeTo: .body)).foregroundStyle(Color.bxInk)
+                            Text(cal.sourceLine + (cal.isReadOnly ? " · Read-only" : ""))
+                                .bxType(.meta).foregroundStyle(Color.bxMuted).lineLimit(1)
+                        }
+                    }
+                }
+                .tint(.bxAccent)
+                .frame(minHeight: 52)
+            }
+            Text("Google Calendar and iCloud connect for real in the next update. These are sample events so you can try adding and editing.")
+                .bxType(.meta).foregroundStyle(Color.bxMuted)
+                .padding(.top, 8)
+        }
+    }
 }

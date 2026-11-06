@@ -84,8 +84,10 @@ struct SidebarView: View {
                         startNewList()
                     }
                     AddMenuItem(icon: "calendar.badge.plus", title: "New event",
-                                detail: "Calendars connect in the next update.") {}
-                        .disabled(true)
+                                detail: "Add to the family calendar or your own.") {
+                        closeAddMenu()
+                        router.eventSheet = .edit(.draft(), isNew: true)
+                    }
                 }
                 .padding(.vertical, 8)
                 .frame(width: 300)
@@ -189,13 +191,9 @@ struct SidebarView: View {
                 if dueCount > 0 { SidebarCount("\(dueCount)") }
             }
             SidebarDivider()
-            SidebarRow(isCurrent: router.route == .upcoming, action: { router.go(.upcoming) }) {
+            SidebarRow(isCurrent: router.route == .upcoming || router.route == .calendar, action: { router.go(.upcoming) }) {
                 Image(systemName: "calendar.badge.clock").font(.system(size: 18)).foregroundStyle(Color.bxAccent)
             } title: { Text("Upcoming") } trailing: { EmptyView() }
-            SidebarDivider()
-            SidebarRow(isCurrent: router.route == .calendar, action: { router.go(.calendar) }) {
-                Image(systemName: "calendar").font(.system(size: 19)).foregroundStyle(Color.bxInk)
-            } title: { Text("Calendar") } trailing: { EmptyView() }
             SidebarDivider()
             SidebarRow(isCurrent: router.route == .chat || router.route == .questions,
                        action: { router.go(model.openQuestions.isEmpty ? .chat : .questions) }) {

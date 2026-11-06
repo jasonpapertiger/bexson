@@ -86,6 +86,23 @@ struct MainShell: View {
         }
         .overlay(alignment: .top) { ErrorBanner() }
         .animation(Motion.dim, value: showsChatButton)
+        .sheet(item: eventSheetBinding) { sheet in
+            switch sheet {
+            case .detail(let id):
+                EventDetailSheet(eventID: id)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+                    .presentationBackground(Color.bxSurface)
+            case .edit(let event, let isNew):
+                EventEditorSheet(event: event, isNew: isNew)
+                    .presentationDetents([.large])
+                    .presentationBackground(Color.bxBg)
+            }
+        }
+        // The calendar integration (sample data until Phase 2) loads once the family is known.
+        .task(id: model.people.count) {
+            CalendarStore.shared.prepare(people: model.people, me: model.me, ephemeral: model.client == nil)
+        }
     }
 
     private struct Entry: Identifiable {
@@ -106,7 +123,7 @@ struct MainShell: View {
     private func screen(_ route: Route) -> some View {
         switch route {
         case .today: TodayView()
-        case .calendar: CalendarView()
+        case .calendar: UpcomingView()
         case .chat: ChatView(mode: .thread)
         case .questions: ChatView(mode: .questions)
         case .list(let id): ToDosView(listID: id)
@@ -114,6 +131,10 @@ struct MainShell: View {
         case .settings: SettingsView()
         case .upcoming: UpcomingView()
         }
+    }
+
+    private var eventSheetBinding: Binding<EventSheet?> {
+        Binding { router.eventSheet } set: { router.eventSheet = $0 }
     }
 
     private var showsChatButton: Bool {

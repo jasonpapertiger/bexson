@@ -17,6 +17,18 @@ enum Route: Hashable, Sendable {
 /// A page stack over the Home menu. Empty path = Home is showing.
 /// Pages slide in from the right; Back slides them out and Home (or the
 /// previous page) back in from the left.
+enum EventSheet: Identifiable {
+    case detail(UUID)
+    case edit(CalendarEvent, isNew: Bool)
+
+    var id: String {
+        switch self {
+        case .detail(let id): "detail-\(id)"
+        case .edit(let event, let isNew): "edit-\(event.id)-\(isNew)"
+        }
+    }
+}
+
 @Observable
 @MainActor
 final class Router {
@@ -29,6 +41,8 @@ final class Router {
     var isEditingTodo = false
     /// Set by Home's + menu: the list page opens with a new to-do ready to type.
     var newTodoInList: UUID?
+    /// Event detail or editor, shown as a sheet over any page.
+    var eventSheet: EventSheet?
     /// Set from Today: the list page opens with this to-do's card open for editing.
     var openTodoID: UUID?
 
