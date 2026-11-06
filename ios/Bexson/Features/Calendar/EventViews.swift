@@ -39,8 +39,47 @@ struct EventRow: View {
     var isPast = false
 
     var body: some View {
+        if event.isAllDay { allDayBanner } else { timedRow }
+    }
+
+    /// All-day: a soft strip tinted with the calendar's color, no time. The title lines up with timed rows.
+    private var allDayBanner: some View {
+        let swatch = CalendarStore.shared.calendar(event.calendarID)?.swatch ?? .bxMuted
+        return Button { router.eventSheet = .detail(event.id) } label: {
+            HStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 2.5)
+                    .fill(swatch)
+                    .frame(width: 8, height: 8)
+                    .frame(width: 22)
+                    .padding(.trailing, 14)
+                Text(event.title)
+                    .font(.geist(15, .medium, relativeTo: .subheadline))
+                    .foregroundStyle(Color.bxInk)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                Spacer(minLength: 8)
+                HStack(spacing: -5) {
+                    ForEach(event.forIDs.prefix(3), id: \.self) { id in
+                        if let person = model.person(id) { PersonAvatar(person: person, size: 20, ring: .bxBg) }
+                    }
+                }
+                .padding(.trailing, 10)
+            }
+            .frame(minHeight: 34)
+            .background(swatch.opacity(0.16), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(event.title), all day")
+        .accessibilityHint("Opens the event")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var timedRow: some View {
         let store = CalendarStore.shared
-        Button { router.eventSheet = .detail(event.id) } label: {
+        return Button { router.eventSheet = .detail(event.id) } label: {
             HStack(spacing: 0) {
                 RoundedRectangle(cornerRadius: 2)
                     .fill(store.calendar(event.calendarID)?.swatch ?? .bxMuted)
