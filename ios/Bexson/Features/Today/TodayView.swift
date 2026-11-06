@@ -6,6 +6,7 @@ struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @Environment(\.isPageActive) private var isActive
+    @State private var newTodo: Todo?
     let weather: WeatherModel
 
     init(weather: WeatherModel = .shared) {
@@ -15,12 +16,10 @@ struct TodayView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar(onBack: { router.back() }) {
-                if let playing = NowPlayingModel.shared.current {
-                    NowPlayingPill(playing: playing)
-                        .transition(.opacity)
+                if let list = model.lists.first {
+                    PlusButton(label: "New to-do") { newTodo = newDraft(in: list) }
                 }
             }
-            .animation(Motion.dim, value: NowPlayingModel.shared.current)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -45,6 +44,22 @@ struct TodayView: View {
             .refreshable { await model.loadAll() }
         }
         .overlay(alignment: .bottom) { BottomFade().ignoresSafeArea(edges: .bottom) }
+        // Now on WQXR sits at the lower left, across from the Chat button.
+        .overlay(alignment: .bottomLeading) {
+            if let playing = NowPlayingModel.shared.current {
+                NowPlayingPill(playing: playing)
+                    .padding(.leading, 16)
+                    .padding(.bottom, 18)
+                    .transition(.opacity)
+            }
+        }
+        .animation(Motion.dim, value: NowPlayingModel.shared.current)
+        .sheet(item: $newTodo) { draft in
+            NewTodoSheet(draft: draft)
+                .presentationDetents([.height(300), .medium])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.bxBg)
+        }
         // Only while Today is the page on screen and the app is open (covered pages stay mounted).
         .task(id: isActive) {
             guard isActive else { return }
@@ -54,6 +69,13 @@ struct TodayView: View {
             guard isActive else { return }
             await NowPlayingModel.shared.poll(api: model.api)
         }
+    }
+
+    /// A new to-do in the first list, due today (the sheet lets you change both).
+    private func newDraft(in list: TodoList) -> Todo {
+        var draft = model.makeDraft(in: list.id)
+        draft.dueDate = DayString.string(from: .now)
+        return draft
     }
 
     private var todoSection: some View {
