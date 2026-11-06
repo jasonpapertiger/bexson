@@ -66,6 +66,7 @@ struct UpcomingView: View {
 private struct DaySection: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
+    @ScaledMetric(relativeTo: .title) private var dateColumn: CGFloat = 42
     let date: Date
     let todos: [Todo]
 
@@ -81,10 +82,13 @@ private struct DaySection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                // Fixed-width column with tabular digits, so day names line up for 1- and 2-digit dates.
                 Text(date.formatted(.dateTime.day()))
                     .font(.geist(30, .medium, relativeTo: .title))
+                    .monospacedDigit()
                     .tracking(-0.6)
                     .foregroundStyle(todos.isEmpty ? Color.bxMuted : Color.bxInk)
+                    .frame(width: dateColumn, alignment: .leading)
                 Text(label)
                     .font(.geist(17, .medium, relativeTo: .headline))
                     .foregroundStyle(Color.bxMuted)
