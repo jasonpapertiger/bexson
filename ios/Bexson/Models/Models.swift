@@ -359,6 +359,13 @@ struct ChatMessageRow: Identifiable, Decodable, Sendable {
 // MARK: - Day strings
 
 /// Postgres `date` columns travel as "yyyy-MM-dd" in the device's calendar.
+extension Array where Element == Todo {
+    /// Most urgent first. Each key (which parses the due date) is computed once, not per comparison.
+    func sortedByUrgency() -> [Todo] {
+        map { ($0.urgencyKey, $0) }.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+}
+
 enum DayString {
     static func string(from date: Date, calendar: Calendar = .current) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)

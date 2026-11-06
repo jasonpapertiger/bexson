@@ -3,6 +3,7 @@ import SwiftUI
 /// Signed-out → sign in; signed-in → the main shell.
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
 
     var body: some View {
         ZStack {
@@ -17,6 +18,8 @@ struct RootView: View {
                 MainShell()
             }
         }
+        // Each sign-in starts fresh on Today (never on the last person's page).
+        .onChange(of: model.sessionID) { _, _ in router.reset() }
     }
 }
 
@@ -27,6 +30,7 @@ struct MainShell: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     /// How far a covered page shifts left (iOS-style parallax).
     private let coveredShift: CGFloat = -0.28
@@ -41,6 +45,7 @@ struct MainShell: View {
                     .offset(x: shift(covered: !router.isHome, width: width))
                     .allowsHitTesting(router.isHome)
                     .accessibilityHidden(!router.isHome)
+                    .environment(\.isPageActive, router.isHome && scenePhase == .active)
 
                 ForEach(entries) { entry in
                     let isTop = entry.index == router.path.count - 1
@@ -51,6 +56,7 @@ struct MainShell: View {
                         .offset(x: shift(covered: !isTop, width: width))
                         .allowsHitTesting(isTop)
                         .accessibilityHidden(!isTop)
+                        .environment(\.isPageActive, isTop && scenePhase == .active)
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing))
                         .zIndex(Double(entry.index + 1))
                 }
@@ -69,20 +75,14 @@ struct MainShell: View {
                         .zIndex(1000)
                 }
 
-                // Swipe from the left edge goes back.
-                if !router.isHome {
-                    Color.clear
-                        .frame(width: 18)
-                        .frame(maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .gesture(DragGesture(minimumDistance: 12).onEnded { value in
-                            if value.translation.width > 60 { router.back() }
-                        })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityHidden(true)
-                        .zIndex(1001)
-                }
             }
+            // Swipe from the left edge goes back. A simultaneous gesture (not an overlay strip),
+            // so taps near the left edge still reach checkboxes and the Back button.
+            .simultaneousGesture(DragGesture(minimumDistance: 12).onEnded { value in
+                guard !router.isHome, value.startLocation.x < 24,
+                      value.translation.width > 60, abs(value.translation.height) < 80 else { return }
+                router.back()
+            })
         }
         .overlay(alignment: .top) { ErrorBanner() }
         .animation(Motion.dim, value: showsChatButton)

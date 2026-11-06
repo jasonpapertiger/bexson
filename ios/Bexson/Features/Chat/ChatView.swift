@@ -382,8 +382,14 @@ struct QuestionCard: View {
     var chat: ChatModel = .shared
     @State private var isResolving = false
     /// Horizontal drag; a left swipe past the threshold slides the card away and dismisses it.
-    @State private var dragX: CGFloat = 0
+    /// Live drag; @GestureState snaps back on its own if the gesture is cancelled
+    /// (e.g. the list takes over a diagonal drag), so a card can't get stuck half-swiped.
+    @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.3, dampingFraction: 0.8)))
+    private var liveDragX: CGFloat = 0
+    /// Set once a swipe commits: slides the card off-screen.
+    @State private var dismissX: CGFloat = 0
     @State private var isSwipingAway = false
+    private var dragX: CGFloat { isSwipingAway ? dismissX : liveDragX }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -441,25 +447,23 @@ struct QuestionCard: View {
 
     private var swipeToDismiss: some Gesture {
         DragGesture(minimumDistance: 16)
-            .onChanged { value in
+            .updating($liveDragX) { value, state, _ in
                 guard !isResolving, !isSwipingAway else { return }
                 let dx = value.translation.width, dy = value.translation.height
                 guard abs(dx) > abs(dy) else { return }
                 // Left only; a little rubber band to the right.
-                dragX = dx < 0 ? dx : dx / 6
+                state = dx < 0 ? dx : dx / 6
             }
             .onEnded { value in
                 guard !isResolving, !isSwipingAway else { return }
                 let farEnough = value.translation.width < -110 || value.predictedEndTranslation.width < -260
-                if farEnough && abs(value.translation.width) > abs(value.translation.height) {
-                    isSwipingAway = true
-                    withAnimation(.easeIn(duration: 0.22)) { dragX = -520 }
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(220))
-                        answer("dismiss")
-                    }
-                } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { dragX = 0 }
+                guard farEnough, abs(value.translation.width) > abs(value.translation.height) else { return }
+                dismissX = value.translation.width
+                isSwipingAway = true
+                withAnimation(.easeIn(duration: 0.22)) { dismissX = -520 }
+                Task {
+                    try? await Task.sleep(for: .milliseconds(220))
+                    answer("dismiss")
                 }
             }
     }

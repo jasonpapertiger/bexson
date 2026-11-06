@@ -185,7 +185,8 @@ struct SidebarView: View {
             SidebarRow(isCurrent: router.route == .today, action: { router.go(.today) }) {
                 TodayStar()
             } title: { Text("Today") } trailing: {
-                if !model.dueNow.isEmpty { SidebarCount("\(model.dueNow.count)") }
+                let dueCount = model.dueNow.count
+                if dueCount > 0 { SidebarCount("\(dueCount)") }
             }
             SidebarDivider()
             SidebarRow(isCurrent: router.route == .calendar, action: { router.go(.calendar) }) {
@@ -211,13 +212,14 @@ struct SidebarView: View {
     }
 
     private var listsGroup: some View {
-        SidebarGroup {
+        let counts = model.openCountsByList
+        return SidebarGroup {
             ForEach(Array(model.lists.enumerated()), id: \.element.id) { index, list in
                 if index > 0 { SidebarDivider() }
                 SidebarRow(isCurrent: router.route == .list(list.id), action: { router.go(.list(list.id)) }) {
                     ListIcon(color: list.swatch, shape: list.glyph).padding(.horizontal, 1)
                 } title: { Text(list.name) } trailing: {
-                    SidebarCount("\(model.openTodos(in: list.id).count)")
+                    SidebarCount("\(counts[list.id] ?? 0)")
                 }
             }
             if isCreatingList {

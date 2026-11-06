@@ -167,6 +167,7 @@ struct ToDosView: View {
                     Hairline().padding(.top, 16).padding(.bottom, 8)
 
                     let open = openTodos
+                    let urgent = urgentID(in: open)
                     if open.isEmpty {
                         Text(filter == nil ? "Nothing left. Tap + to add a to-do." : "Nothing for this person.")
                             .font(.geist(15, relativeTo: .subheadline))
@@ -181,7 +182,7 @@ struct ToDosView: View {
                                 .padding(.bottom, 10)
                                 .transition(.opacity)
                         } else {
-                            TodoRow(todo: todo, emphasized: todo.id == urgentID) { toggleOpen(todo.id) }
+                            TodoRow(todo: todo, emphasized: todo.id == urgent) { toggleOpen(todo.id) }
                                 .opacity(dim)
                         }
                     }
@@ -324,12 +325,9 @@ struct ToDosView: View {
     }
 
     private var openTodos: [Todo] {
-        filtered.filter { !$0.isDone || $0.id == openID }
-            .sorted { lhs, rhs in
-                // Keep a freshly created draft at the top.
-                if lhs.title.isEmpty != rhs.title.isEmpty { return lhs.title.isEmpty }
-                return lhs.urgencyKey < rhs.urgencyKey
-            }
+        let sorted = filtered.filter { !$0.isDone || $0.id == openID }.sortedByUrgency()
+        // Keep a freshly created draft at the top.
+        return sorted.filter { $0.title.isEmpty } + sorted.filter { !$0.title.isEmpty }
     }
 
     private var completedTodos: [Todo] {
@@ -338,15 +336,17 @@ struct ToDosView: View {
     }
 
     /// The single most urgent to-do gets 600 weight: the oldest overdue, else the first due today.
-    private var urgentID: UUID? {
-        let open = filtered.filter { !$0.isDone }.sorted { $0.urgencyKey < $1.urgencyKey }
+    /// Computed once per render from the already-sorted open list (it used to re-filter and re-sort per row).
+    private func urgentID(in sorted: [Todo]) -> UUID? {
+        let open = sorted.filter { !$0.isDone }
         return open.first { DateText.dueState($0.due) == .overdue }?.id
             ?? open.first { DateText.dueState($0.due) == .today }?.id
     }
 
     private func binding(for id: UUID) -> Binding<Todo> {
         Binding {
-            model.todo(id) ?? model.makeDraft(in: listID)
+            // Never mint a new to-do in a getter: fall back to a blank with the same id.
+            model.todo(id) ?? model.makeDraft(in: listID, id: id)
         } set: { model.edit($0) }
     }
 

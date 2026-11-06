@@ -38,7 +38,8 @@ extension AppModel {
         pendingSaves[id] = nil
         guard let todo = todo(id) else { return }
         if todo.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            todos.removeAll { $0.id == id }
+            // A cleared title deletes the to-do, on the server too if it was ever saved.
+            if persistedTodoIDs.contains(id) { delete(todo) } else { todos.removeAll { $0.id == id } }
         } else {
             persist(todo)
         }
@@ -52,11 +53,11 @@ extension AppModel {
     }
 
     /// A blank to-do at the top of a list (saved once it has a title).
-    func makeDraft(in listID: UUID) -> Todo {
+    func makeDraft(in listID: UUID, id: UUID = UUID()) -> Todo {
         let householdID = list(listID)?.householdID ?? householdID ?? UUID()
         let topSort = (todos.filter { $0.listID == listID }.map(\.sort).min() ?? 0) - 1
         return Todo(
-            id: UUID(), listID: listID, householdID: householdID, title: "", notes: "",
+            id: id, listID: listID, householdID: householdID, title: "", notes: "",
             dueDate: nil, remindAt: nil, assigneeID: nil, aboutIDs: [], doneAt: nil,
             doneBy: nil, sort: topSort, createdAt: .now
         )
@@ -80,11 +81,16 @@ extension AppModel {
     }
 
     func delete(_ todo: Todo) {
+        pendingSaves[todo.id]?.cancel()
+        pendingSaves[todo.id] = nil
         todos.removeAll { $0.id == todo.id }
         guard let client else { return }
-        Task {
+        let previous = saveChains[todo.id]
+        saveChains[todo.id] = Task {
+            await previous?.value
             do {
                 try await client.from("todos").delete().eq("id", value: todo.id).execute()
+                persistedTodoIDs.remove(todo.id)
             } catch {
                 report(error, "Couldn't delete that to-do.")
                 todos.append(todo)
@@ -92,12 +98,18 @@ extension AppModel {
         }
     }
 
+    /// Saves the whole row. Saves for one to-do run one after another, so an older
+    /// state can never land after a newer one.
     private func persist(_ todo: Todo) {
         pendingSaves[todo.id]?.cancel()
+        pendingSaves[todo.id] = nil
         guard let client, !todo.title.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-        Task {
+        let previous = saveChains[todo.id]
+        saveChains[todo.id] = Task {
+            await previous?.value
             do {
                 try await client.from("todos").upsert(TodoWrite(todo)).execute()
+                persistedTodoIDs.insert(todo.id)
             } catch {
                 report(error, "Couldn't save that to-do. Check your connection.")
             }

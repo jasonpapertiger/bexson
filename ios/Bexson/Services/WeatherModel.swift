@@ -56,8 +56,22 @@ final class WeatherModel {
 
     private var lastLoad: Date?
 
+    private var inFlight: Task<Void, Never>?
+    private var isSample = false
+
+    /// Loads at most every 15 minutes (and always on a new day). Concurrent calls share one load.
     func load() async {
-        if let lastLoad, Date.now.timeIntervalSince(lastLoad) < 15 * 60, snapshot != nil { return }
+        guard !isSample else { return }
+        if let lastLoad, Date.now.timeIntervalSince(lastLoad) < 15 * 60,
+           Calendar.current.isDateInToday(lastLoad), snapshot != nil { return }
+        if let inFlight { return await inFlight.value }
+        let task = Task { await performLoad() }
+        inFlight = task
+        await task.value
+        inFlight = nil
+    }
+
+    private func performLoad() async {
         state = .loading
         guard let location = await Self.currentLocation() else {
             state = .unavailable
@@ -141,20 +155,30 @@ final class WeatherModel {
     }
 
     /// One location fix (asks for When In Use permission the first time).
+    /// One location fix (asks for When In Use permission the first time). Gives up after 10 s,
+    /// so a weak signal indoors can't keep location running in the background.
     private static func currentLocation() async -> CLLocation? {
-        let session = CLServiceSession(authorization: .whenInUse)
-        defer { session.invalidate() }
-        do {
-            for try await update in CLLocationUpdate.liveUpdates() {
-                if let location = update.location { return location }
-                if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
-                    return nil
-                }
+        await withTaskGroup(of: CLLocation?.self) { group in
+            group.addTask {
+                let session = CLServiceSession(authorization: .whenInUse)
+                defer { session.invalidate() }
+                do {
+                    for try await update in CLLocationUpdate.liveUpdates() {
+                        if let location = update.location { return location }
+                        if update.authorizationDenied || update.authorizationDeniedGlobally
+                            || update.authorizationRestricted { return nil }
+                    }
+                } catch {}
+                return nil
             }
-        } catch {
-            return nil
+            group.addTask {
+                try? await Task.sleep(for: .seconds(10))
+                return nil
+            }
+            let first = await group.next() ?? nil
+            group.cancelAll()
+            return first
         }
-        return nil
     }
 
     /// Fills the shared model with sample weather (DEBUG demo mode).
@@ -162,6 +186,7 @@ final class WeatherModel {
         let sample = WeatherModel.preview()
         snapshot = sample.snapshot
         state = .loaded
+        isSample = true
         lastLoad = .distantFuture
     }
 

@@ -9,13 +9,25 @@ final class NowPlayingModel {
 
     var current: BexsonAPI.NowPlaying?
     private var isSample = false
+    private var lastFetch: Date?
 
-    /// Polls while the calling view's task is alive.
+    /// Polls about once a minute while the calling view's task is alive.
     func poll(api: BexsonAPI?) async {
-        guard !isSample else { return }
+        guard !isSample, let api else { return }
         while !Task.isCancelled {
-            if let api {
-                do { current = try await api.nowPlaying() } catch { current = nil }
+            if let lastFetch, Date.now.timeIntervalSince(lastFetch) < 55 {
+                try? await Task.sleep(for: .seconds(60 - Date.now.timeIntervalSince(lastFetch)))
+                continue
+            }
+            do {
+                let playing = try await api.nowPlaying()
+                if playing != current { current = playing }
+                lastFetch = .now
+            } catch is CancellationError {
+                return
+            } catch {
+                // Network blip: keep showing the last piece rather than flickering the pill.
+                lastFetch = .now
             }
             try? await Task.sleep(for: .seconds(60))
         }

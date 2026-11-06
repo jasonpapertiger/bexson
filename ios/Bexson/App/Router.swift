@@ -64,6 +64,15 @@ final class Router {
         }
     }
 
+    /// Back to Today with Home underneath (after a sign-in).
+    func reset() {
+        path = [.today]
+        lastVisited = .today
+        chatDraft = nil
+        isEditingTodo = false
+        newTodoInList = nil
+    }
+
     func openChat(draft: String? = nil) {
         chatDraft = draft
         go(.chat)

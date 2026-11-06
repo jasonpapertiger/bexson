@@ -33,6 +33,15 @@ final class AppModel {
 
     /// Debounced saves while a to-do is being typed into.
     @ObservationIgnored var pendingSaves: [UUID: Task<Void, Never>] = [:]
+    /// The last save per to-do; the next save waits for it, so saves land in order.
+    @ObservationIgnored var saveChains: [UUID: Task<Void, Never>] = [:]
+    /// To-dos that exist on the server (so clearing a title can delete the row there too).
+    @ObservationIgnored var persistedTodoIDs: Set<UUID> = []
+    @ObservationIgnored private var isSigningIn = false
+    /// Signed avatar URLs by storage path, reused until they near expiry so images stay cached.
+    @ObservationIgnored private var signedAvatars: [String: (url: URL, expires: Date)] = [:]
+    /// Bumps on every sign-in so the UI can reset navigation.
+    var sessionID = UUID()
 
     init(client: SupabaseClient?) {
         self.client = client
@@ -64,12 +73,19 @@ final class AppModel {
         todos.filter { $0.listID == listID && !$0.isDone }
     }
 
+    /// Open to-do count per list, in one pass (Home shows a count for every list).
+    var openCountsByList: [UUID: Int] {
+        var counts: [UUID: Int] = [:]
+        for todo in todos where !todo.isDone { counts[todo.listID, default: 0] += 1 }
+        return counts
+    }
+
     /// Open to-dos due today or overdue, most urgent first.
     var dueNow: [Todo] {
         let endOfToday = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now
         return todos
             .filter { !$0.isDone && ($0.due.map { $0 < endOfToday } ?? false) }
-            .sorted { $0.urgencyKey < $1.urgencyKey }
+            .sortedByUrgency()
     }
 
     var openQuestions: [MemoryQuestion] { questions.filter { $0.status == "open" } }
@@ -129,6 +145,10 @@ final class AppModel {
     }
 
     private func didSignIn(userID: UUID) async {
+        // signInWithApple and the .signedIn auth event both land here; load once.
+        guard !isSigningIn, !(authState == .signedIn && self.userID == userID) else { return }
+        isSigningIn = true
+        defer { isSigningIn = false }
         self.userID = userID
         await loadAll()
         if client != nil, me == nil, errorMessage == nil {
@@ -137,10 +157,19 @@ final class AppModel {
             try? await client?.auth.signOut()
             return
         }
+        sessionID = UUID()
         authState = .signedIn
     }
 
     private func resetData() {
+        // Chat threads are private to each parent: never carry one over to the next sign-in.
+        ChatModel.shared.reset()
+        NowPlayingModel.shared.current = nil
+        pendingSaves.values.forEach { $0.cancel() }
+        pendingSaves = [:]
+        saveChains = [:]
+        persistedTodoIDs = []
+        signedAvatars = [:]
         userID = nil
         householdID = nil
         people = []
@@ -173,7 +202,12 @@ final class AppModel {
                 .execute().value
             self.people = try await people
             self.lists = try await lists
-            self.todos = try await todos
+            // Keep any to-do that's being edited (unsaved typing) instead of the server copy.
+            let loaded = try await todos
+            let editing = self.todos.filter { pendingSaves[$0.id] != nil }
+            let editingIDs = Set(editing.map(\.id))
+            self.todos = loaded.filter { !editingIDs.contains($0.id) } + editing
+            self.persistedTodoIDs = Set(loaded.map(\.id))
             self.questions = (try? await questions) ?? []
             self.householdID = me?.householdID ?? self.people.first?.householdID
             errorMessage = nil
@@ -194,16 +228,27 @@ final class AppModel {
         }
     }
 
+    /// Signs all avatar paths in one request, reusing links that are still good for an hour or more
+    /// (same URL means AsyncImage's cache keeps working instead of re-downloading every refresh).
     func refreshAvatarURLs() async {
         guard let client else { return }
-        var urls: [UUID: URL] = [:]
-        for person in people {
-            guard let path = person.avatarPath, !path.isEmpty else { continue }
-            if let url = try? await client.storage.from(StoragePaths.avatarBucket).createSignedURL(path: path, expiresIn: 3600) {
-                urls[person.id] = url
+        let lifetime = 24 * 3600
+        let soon = Date.now.addingTimeInterval(3600)
+        let paths = Set(people.compactMap { $0.avatarPath }.filter { !$0.isEmpty })
+        let stale = paths.filter { (signedAvatars[$0]?.expires ?? .distantPast) < soon }
+        if !stale.isEmpty,
+           let results = try? await client.storage.from(StoragePaths.avatarBucket)
+               .createSignedURLs(paths: Array(stale), expiresIn: lifetime) {
+            let expires = Date.now.addingTimeInterval(TimeInterval(lifetime))
+            for result in results {
+                if case .success(let path, let url) = result { signedAvatars[path] = (url, expires) }
             }
         }
-        avatarURLs = urls
+        var urls: [UUID: URL] = [:]
+        for person in people {
+            if let path = person.avatarPath, let signed = signedAvatars[path] { urls[person.id] = signed.url }
+        }
+        if urls != avatarURLs { avatarURLs = urls }
     }
 
     func report(_ error: Error, _ message: String) {

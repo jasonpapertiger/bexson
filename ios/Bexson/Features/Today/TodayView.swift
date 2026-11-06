@@ -5,6 +5,7 @@ import SwiftUI
 struct TodayView: View {
     @Environment(AppModel.self) private var model
     @Environment(Router.self) private var router
+    @Environment(\.isPageActive) private var isActive
     let weather: WeatherModel
 
     init(weather: WeatherModel = .shared) {
@@ -44,8 +45,15 @@ struct TodayView: View {
             .refreshable { await model.loadAll() }
         }
         .overlay(alignment: .bottom) { BottomFade().ignoresSafeArea(edges: .bottom) }
-        .task { await weather.load() }
-        .task { await NowPlayingModel.shared.poll(api: model.api) }
+        // Only while Today is the page on screen and the app is open (covered pages stay mounted).
+        .task(id: isActive) {
+            guard isActive else { return }
+            await weather.load()
+        }
+        .task(id: isActive) {
+            guard isActive else { return }
+            await NowPlayingModel.shared.poll(api: model.api)
+        }
     }
 
     private var todoSection: some View {
@@ -280,10 +288,12 @@ private struct CheckpointRow: View {
 struct NowPlayingPill: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isPageActive) private var isActive
     let playing: BexsonAPI.NowPlaying
 
-    @State private var pulse = false
     @State private var pan = false
+    /// One short ring pulse every 12 s; a constant pulse cost ~6% CPU just to blink a dot.
+    @State private var ring = false
     @State private var textWidth: CGFloat = 0
     private let window: CGFloat = 128
 
@@ -300,8 +310,8 @@ struct NowPlayingPill: View {
                     .frame(width: 8, height: 8)
                     .background {
                         Circle()
-                            .stroke(Color.bxAccent.opacity(pulse ? 0 : 0.45), lineWidth: pulse ? 6 : 0)
-                            .scaleEffect(pulse ? 1.8 : 1)
+                            .stroke(Color.bxAccent.opacity(ring ? 0 : 0.45), lineWidth: ring ? 6 : 0)
+                            .scaleEffect(ring ? 1.8 : 1)
                     }
                 VStack(alignment: .leading, spacing: 1) {
                     Text("NOW ON WQXR")
@@ -338,19 +348,28 @@ struct NowPlayingPill: View {
         .accessibilityLabel("Now on WQXR: \(playing.composer), \(playing.title)\(playing.performer.map { ", \($0)" } ?? "")")
         .accessibilityHint("Opens the WQXR playlist")
         .accessibilityAddTraits(.isLink)
-        .task(id: line) {
-            guard !reduceMotion else { pulse = false; pan = false; return }
-            withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { pulse = true }
-            pan = false
-            try? await Task.sleep(for: .seconds(2))
+        .task(id: isActive) {
+            guard isActive, !reduceMotion else { return }
             while !Task.isCancelled {
+                ring = false
+                withAnimation(.easeOut(duration: 1.4)) { ring = true }
+                try? await Task.sleep(for: .seconds(12))
+            }
+        }
+        // Pans the title across once per piece, then rests at the start (no endless animation).
+        .task(id: "\(line)|\(isActive)") {
+            pan = false
+            guard isActive, !reduceMotion else { return }
+            try? await Task.sleep(for: .seconds(2))
+            for _ in 0..<1 {
                 let distance = max(0, textWidth - window + 12)
-                guard distance > 0 else { try? await Task.sleep(for: .seconds(5)); continue }
+                guard distance > 0, !Task.isCancelled else { return }
                 let seconds = Double(distance) / 18
                 withAnimation(.easeInOut(duration: seconds)) { pan = true }
                 try? await Task.sleep(for: .seconds(seconds + 2))
+                guard !Task.isCancelled else { return }
                 withAnimation(.easeInOut(duration: seconds)) { pan = false }
-                try? await Task.sleep(for: .seconds(seconds + 2))
+                try? await Task.sleep(for: .seconds(seconds + 3))
             }
         }
     }

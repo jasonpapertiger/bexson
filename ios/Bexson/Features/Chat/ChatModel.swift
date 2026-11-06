@@ -79,6 +79,19 @@ final class ChatModel {
         }
     }
 
+    /// Clears everything (sign-out): the next parent must never see this thread.
+    func reset() {
+        streamTask?.cancel()
+        streamTask = nil
+        items = []
+        threadID = nil
+        draft = ""
+        pending = []
+        replyingTo = nil
+        isSending = false
+        hasLoaded = false
+    }
+
     /// Starts a free-text reply to one of Bexson's questions.
     func reply(to question: MemoryQuestion) {
         replyingTo = question

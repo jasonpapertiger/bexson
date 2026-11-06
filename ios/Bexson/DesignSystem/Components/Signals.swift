@@ -62,6 +62,10 @@ private struct AvatarURLsKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
+    /// False for pages covered by another page (and Home while a page is open):
+    /// they stay mounted to keep their state, but stop timers, polling and animations.
+    @Entry var isPageActive: Bool = true
+
     var avatarURLs: [UUID: URL] {
         get { self[AvatarURLsKey.self] }
         set { self[AvatarURLsKey.self] = newValue }
