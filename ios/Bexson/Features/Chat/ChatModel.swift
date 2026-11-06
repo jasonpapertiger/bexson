@@ -101,7 +101,15 @@ final class ChatModel {
 
     func send(app: AppModel) {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard canSend, let api = app.api else { return }
+        guard canSend else { return }
+        guard let api = app.api else {
+            // No backend (demo mode or not signed in): say so instead of silently doing nothing.
+            items.append(Item(role: .user, text: text, date: .now))
+            items.append(Item(role: .assistant, text: "", date: .now,
+                              error: "Bexson isn't connected right now. Sign in to chat."))
+            draft = ""
+            return
+        }
         var attachments = pending.compactMap(\.attachment)
         for url in Self.links(in: text) where attachments.count < 5 && !attachments.contains(where: { $0.url == url }) {
             attachments.append(.link(url))

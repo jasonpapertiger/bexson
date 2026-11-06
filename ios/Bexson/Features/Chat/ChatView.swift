@@ -193,6 +193,9 @@ private struct BexsonMessage: View {
                 SourcesList(citations: item.citations)
             }
 
+            ForEach(item.todoIDs.filter { item.undoneTodoIDs.contains($0) }, id: \.self) { _ in
+                MutedActionLine(text: "To-do removed", action: nil) {}
+            }
             ForEach(item.todoIDs.filter { !item.undoneTodoIDs.contains($0) && model.todo($0) != nil }, id: \.self) { todoID in
                 ChatTodoCard(todoID: todoID)
                     // Same outer edges as the user's message cards.
@@ -492,6 +495,7 @@ struct QuestionCard: View {
 
 private struct Composer: View {
     @Environment(AppModel.self) private var model
+    @Environment(Router.self) private var router
     let chat: ChatModel
     var focused: FocusState<Bool>.Binding
     @State private var photoItem: PhotosPickerItem?
@@ -629,6 +633,8 @@ private struct Composer: View {
         focused.wrappedValue = false
         dictationHint = false
         chat.send(app: model)
+        // Sent from Bexson's questions: show the conversation, where the reply appears.
+        if router.route == .questions { router.go(.chat) }
     }
 
     private func attachPDF(_ url: URL) async {
