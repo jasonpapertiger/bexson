@@ -74,6 +74,7 @@ final class WeatherModel {
     private func performLoad() async {
         state = .loading
         guard let location = await Self.currentLocation() else {
+            print("BexsonWeather: no location fix")
             state = .unavailable
             return
         }
@@ -96,6 +97,7 @@ final class WeatherModel {
             lastLoad = .now
             state = .loaded
         } catch {
+            print("BexsonWeather: WeatherKit error: \(error)")
             state = snapshot == nil ? .unavailable : .loaded
         }
     }
