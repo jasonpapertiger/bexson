@@ -1,6 +1,6 @@
 # Handoff: where the build stands
 
-Last updated: Nov 5, 2026
+Last updated: Nov 11, 2026
 
 ## Done
 - Plan approved: `docs/PLAN.md`. Setup list: `docs/SETUP.md`.
@@ -24,6 +24,12 @@ Last updated: Nov 5, 2026
 - Deployment Protection: Standard (production domain open; every route requires a Supabase JWT; per-deploy URLs behind Vercel login).
 - Embed Edge Function deployed (JWT required). Unused duplicate project `bexson-backend` can be deleted.
 - Not yet checked: an authenticated chat call (needs a real sign-in).
+
+## Device + sign-in (Nov 11)
+- Apple Developer team RZ4936MGU9 (in ios/Config/Local.xcconfig, git-ignored). App IDs com.jasondebiak.bexson (+ .share) registered by Xcode; WeatherKit enabled in the portal.
+- Installed on Jason's iPhone 18 Pro Max (UDID 00008160-000A61290821400A): `xcodebuild ... -destination id=<UDID> -derivedDataPath build-device -allowProvisioningUpdates` then `xcrun devicectl device install app`.
+- Supabase: Apple provider on (client ID com.jasondebiak.bexson); Before User Created hook on. Jason signed in and is linked to his profile.
+- Still needed: Bex's profile (name, birthdate; Apple ID bexcalider@icloud.com is already allowlisted), the kids' profiles.
 
 ## Blocked on Jason
 1. Accept the Xcode license: `sudo xcodebuild -license accept` (then `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`).
