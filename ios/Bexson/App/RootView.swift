@@ -100,8 +100,18 @@ struct MainShell: View {
             }
         }
         // The calendar integration (sample data until Phase 2) loads once the family is known.
+        // Back from iOS Settings (maybe after turning on calendar access): check again.
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active, CalendarStore.shared.source == .device else { return }
+            Task { await CalendarStore.shared.requestAccessAndLoad() }
+        }
+        .onChange(of: CalendarStore.shared.lastError) { _, message in
+            guard let message else { return }
+            model.errorMessage = message
+            CalendarStore.shared.lastError = nil
+        }
         .task(id: model.people.count) {
-            CalendarStore.shared.prepare(people: model.people, me: model.me, ephemeral: model.client == nil)
+            await CalendarStore.shared.prepare(people: model.people, me: model.me, ephemeral: model.client == nil)
         }
     }
 

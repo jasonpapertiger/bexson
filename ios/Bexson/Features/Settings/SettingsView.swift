@@ -36,7 +36,9 @@ struct SettingsView: View {
                         .padding(.top, 30)
                     usageBlock.padding(.top, 12)
 
-                    SectionHeader(title: "Calendars", detail: "Sample data").padding(.top, 30)
+                    SectionHeader(title: "Calendars",
+                                  detail: CalendarStore.shared.source == .sample ? "Sample data" : "On this iPhone")
+                        .padding(.top, 30)
                     CalendarsSettings().padding(.top, 6)
 
                     SectionHeader(title: "Account").padding(.top, 30)
@@ -167,7 +169,12 @@ private struct CalendarsSettings: View {
                 .tint(.bxAccent)
                 .frame(minHeight: 52)
             }
-            Text("Google Calendar and iCloud connect for real in the next update. These are sample events so you can try adding and editing.")
+            if store.access == .denied {
+                CalendarAccessCard().padding(.top, 8)
+            }
+            Text(store.source == .sample
+                 ? "Sample events so you can try adding and editing."
+                 : "These are the calendars on this iPhone. To add Google or work calendars, go to iOS Settings → Calendar → Accounts.")
                 .bxType(.meta).foregroundStyle(Color.bxMuted)
                 .padding(.top, 8)
         }

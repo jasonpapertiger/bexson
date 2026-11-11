@@ -76,6 +76,7 @@ targets:
           - GeistMono-Medium.ttf
           - GeistMono-SemiBold.ttf
         NSLocationWhenInUseUsageDescription: Bexson uses your location to show today's weather.
+        NSCalendarsFullAccessUsageDescription: Bexson shows your calendars next to the family's to-dos and adds events you create.
         BexsonSupabaseURL: $(SUPABASE_URL)
         BexsonSupabasePublishableKey: $(SUPABASE_PUBLISHABLE_KEY)
         BexsonBackendURL: $(BACKEND_URL)

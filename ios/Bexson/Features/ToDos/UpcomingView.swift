@@ -89,6 +89,10 @@ struct UpcomingView: View {
                     .padding(.horizontal, -Spacing.page)
                     .padding(.top, 6)
 
+                    if store.access == .denied {
+                        CalendarAccessCard().padding(.top, 16)
+                    }
+
                     ForEach(sectionDays, id: \.self) { day in
                         CalendarDaySection(day: day, selection: selection)
                             .padding(.top, 20)

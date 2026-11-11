@@ -1,3 +1,5 @@
+import CryptoKit
+import EventKit
 import Foundation
 import Observation
 import SwiftUI
@@ -36,12 +38,21 @@ struct CalendarEvent: Identifiable, Codable, Hashable, Sendable {
     var day: Date { Calendar.current.startOfDay(for: start) }
 }
 
-/// Calendars and events. Changes save on this phone; Phase 2 swaps this for the real sync.
+/// Calendars and events.
+/// Signed in: the iPhone's own calendars through EventKit (iCloud, Google or work accounts added in iOS
+/// Settings). Reads and writes go straight to those calendars. Bexson-only details (who an event is for,
+/// who's driving) stay on this phone.
+/// Demo mode: sample calendars that reset each launch.
 @Observable
 @MainActor
 final class CalendarStore {
     static let shared = CalendarStore()
 
+    enum Source: Equatable { case none, sample, device }
+    enum Access: Equatable { case unknown, granted, denied }
+
+    private(set) var source: Source = .none
+    private(set) var access: Access = .unknown
     private(set) var calendars: [EventCalendar] = []
     /// Sorted by start; all-day first within a day.
     private(set) var events: [CalendarEvent] = []
@@ -50,47 +61,110 @@ final class CalendarStore {
     }
 
     @ObservationIgnored private var isPrepared = false
-    @ObservationIgnored private var isEphemeral = false
+    @ObservationIgnored private let eventStore = EKEventStore()
+    /// Our stable ids → EventKit objects.
+    @ObservationIgnored private var ekCalendars: [UUID: EKCalendar] = [:]
+    @ObservationIgnored private var ekEvents: [UUID: EKEvent] = [:]
+    @ObservationIgnored private var defaultCalendarID: UUID?
+    @ObservationIgnored private var changeObserver: NSObjectProtocol?
+    /// Bexson-only fields per event (who it's for, driver), kept on this phone.
+    @ObservationIgnored private var extras: [String: Extras] = [:]
 
-    private static var fileURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        return dir.appendingPathComponent("calendar-demo.json")
+    private struct Extras: Codable {
+        var forIDs: [UUID]
+        var driverID: UUID?
     }
 
-    private struct Snapshot: Codable {
-        var calendars: [EventCalendar]
-        var events: [CalendarEvent]
-    }
+    /// Days of events loaded around today.
+    private let pastDays = 14
+    private let futureDays = 120
 
     // MARK: Setup
 
-    /// Loads saved events, or creates the sample calendars the first time.
-    /// `ephemeral` (demo mode) starts fresh every launch and never writes to disk.
-    func prepare(people: [Person], me: Person?, ephemeral: Bool) {
+    func prepare(people: [Person], me: Person?, ephemeral: Bool) async {
         guard !isPrepared, !people.isEmpty else { return }
         isPrepared = true
-        isEphemeral = ephemeral
-        if !ephemeral, let data = try? Data(contentsOf: Self.fileURL),
-           let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data) {
-            calendars = snapshot.calendars
-            setEvents(snapshot.events)
-        } else {
-            let sample = SampleCalendar.make(people: people, me: me)
-            calendars = sample.calendars
-            setEvents(sample.events)
-            save()
-        }
         if let raw = UserDefaults.standard.array(forKey: "calendar.hidden") as? [String] {
             hiddenCalendarIDs = Set(raw.compactMap(UUID.init(uuidString:)))
         }
+        if ephemeral {
+            source = .sample
+            access = .granted
+            let sample = SampleCalendar.make(people: people, me: me)
+            calendars = sample.calendars
+            setEvents(sample.events)
+            return
+        }
+        source = .device
+        loadExtras()
+        await requestAccessAndLoad()
+    }
+
+    /// Asks for calendar access (the system prompt shows once), then loads.
+    func requestAccessAndLoad() async {
+        let status = EKEventStore.authorizationStatus(for: .event)
+        var granted = status == .fullAccess
+        if status == .notDetermined {
+            granted = (try? await eventStore.requestFullAccessToEvents()) ?? false
+        }
+        access = granted ? .granted : .denied
+        guard granted else { return }
+        if changeObserver == nil {
+            changeObserver = NotificationCenter.default.addObserver(
+                forName: .EKEventStoreChanged, object: eventStore, queue: .main
+            ) { [weak self] _ in
+                Task { @MainActor in self?.reload() }
+            }
+        }
+        reload()
+    }
+
+    /// Re-reads calendars and events from the iPhone.
+    func reload() {
+        guard source == .device, access == .granted else { return }
+        var calendarMap: [UUID: EKCalendar] = [:]
+        calendars = eventStore.calendars(for: .event)
+            .sorted { ($0.source.title, $0.title) < ($1.source.title, $1.title) }
+            .map { cal in
+                let id = Self.stableID(cal.calendarIdentifier)
+                calendarMap[id] = cal
+                return EventCalendar(id: id, name: cal.title, color: Self.hex(cal.cgColor), source: Self.sourceName(cal.source),
+                                     account: cal.source.title == Self.sourceName(cal.source) ? nil : cal.source.title,
+                                     isReadOnly: !cal.allowsContentModifications)
+            }
+        ekCalendars = calendarMap
+        defaultCalendarID = eventStore.defaultCalendarForNewEvents.map { Self.stableID($0.calendarIdentifier) }
+
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        let start = calendar.date(byAdding: .day, value: -pastDays, to: today) ?? today
+        let end = calendar.date(byAdding: .day, value: futureDays, to: today) ?? today
+        let predicate = eventStore.predicateForEvents(withStart: start, end: end, calendars: nil)
+        var eventMap: [UUID: EKEvent] = [:]
+        let loaded: [CalendarEvent] = eventStore.events(matching: predicate).compactMap { ek in
+            guard let cal = ek.calendar, let startDate = ek.startDate, let endDate = ek.endDate else { return nil }
+            let key = Self.eventKey(ek)
+            let id = Self.stableID(key)
+            eventMap[id] = ek
+            let extra = extras[key]
+            return CalendarEvent(id: id, calendarID: Self.stableID(cal.calendarIdentifier), title: ek.title ?? "Untitled",
+                                 start: startDate, end: endDate, isAllDay: ek.isAllDay, location: ek.location ?? "",
+                                 notes: ek.notes ?? "", forIDs: extra?.forIDs ?? [], driverID: extra?.driverID,
+                                 alertMinutes: ek.alarms?.first.map { Int(-$0.relativeOffset / 60) })
+        }
+        ekEvents = eventMap
+        setEvents(loaded)
     }
 
     // MARK: Lookups
 
     func calendar(_ id: UUID) -> EventCalendar? { calendars.first { $0.id == id } }
     func event(_ id: UUID) -> CalendarEvent? { events.first { $0.id == id } }
-    var writableCalendars: [EventCalendar] { calendars.filter { !$0.isReadOnly } }
+    var writableCalendars: [EventCalendar] {
+        let writable = calendars.filter { !$0.isReadOnly }
+        // The iPhone's default calendar first.
+        return writable.sorted { ($0.id == defaultCalendarID ? 0 : 1) < ($1.id == defaultCalendarID ? 0 : 1) }
+    }
 
     /// Visible events on a day: all-day first, then by start time.
     func events(on day: Date) -> [CalendarEvent] {
@@ -110,19 +184,66 @@ final class CalendarStore {
     // MARK: Changes
 
     func save(_ event: CalendarEvent) {
-        if let index = events.firstIndex(where: { $0.id == event.id }) {
-            var updated = events
-            updated[index] = event
-            setEvents(updated)
-        } else {
-            setEvents(events + [event])
+        switch source {
+        case .device: saveToDevice(event)
+        default:
+            if let index = events.firstIndex(where: { $0.id == event.id }) {
+                var updated = events
+                updated[index] = event
+                setEvents(updated)
+            } else {
+                setEvents(events + [event])
+            }
         }
-        save()
     }
 
     func delete(_ id: UUID) {
-        setEvents(events.filter { $0.id != id })
-        save()
+        switch source {
+        case .device:
+            guard let ek = ekEvents[id] else { return }
+            do {
+                try eventStore.remove(ek, span: .thisEvent, commit: true)
+                extras[Self.eventKey(ek)] = nil
+                saveExtras()
+            } catch {
+                lastError = "Couldn't delete that event."
+            }
+            reload()
+        default:
+            setEvents(events.filter { $0.id != id })
+        }
+    }
+
+    /// Shown once by the UI, then cleared.
+    var lastError: String?
+
+    private func saveToDevice(_ event: CalendarEvent) {
+        let ek = ekEvents[event.id] ?? EKEvent(eventStore: eventStore)
+        if let cal = ekCalendars[event.calendarID] {
+            ek.calendar = cal
+        } else if ek.calendar == nil {
+            ek.calendar = eventStore.defaultCalendarForNewEvents
+        }
+        ek.title = event.title
+        ek.isAllDay = event.isAllDay
+        ek.startDate = event.start
+        ek.endDate = event.isAllDay ? event.start : event.end
+        ek.location = event.location.isEmpty ? nil : event.location
+        ek.notes = event.notes.isEmpty ? nil : event.notes
+        ek.alarms = event.alertMinutes.map { [EKAlarm(relativeOffset: TimeInterval(-$0 * 60))] }
+        do {
+            try eventStore.save(ek, span: .thisEvent, commit: true)
+            let key = Self.eventKey(ek)
+            if event.forIDs.isEmpty && event.driverID == nil {
+                extras[key] = nil
+            } else {
+                extras[key] = Extras(forIDs: event.forIDs, driverID: event.driverID)
+            }
+            saveExtras()
+        } catch {
+            lastError = "Couldn't save that event to your calendar."
+        }
+        reload()
     }
 
     func toggleVisibility(_ id: UUID) {
@@ -133,6 +254,9 @@ final class CalendarStore {
     func reset() {
         calendars = []
         events = []
+        ekCalendars = [:]
+        ekEvents = [:]
+        source = .none
         isPrepared = false
     }
 
@@ -145,15 +269,60 @@ final class CalendarStore {
         }
     }
 
-    private func save() {
-        guard !isEphemeral else { return }
-        let snapshot = Snapshot(calendars: calendars, events: events)
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
-        try? data.write(to: Self.fileURL, options: .atomic)
-    }
-
     private func saveHidden() {
         UserDefaults.standard.set(hiddenCalendarIDs.map(\.uuidString), forKey: "calendar.hidden")
+    }
+
+    // MARK: Helpers
+
+    /// Each repeat of a recurring event gets its own id (same series id, different start).
+    private static func eventKey(_ ek: EKEvent) -> String {
+        "\(ek.calendarItemIdentifier)|\(Int(ek.startDate?.timeIntervalSince1970 ?? 0))"
+    }
+
+    /// A UUID that's always the same for the same text (so hidden calendars and selections survive reloads).
+    static func stableID(_ text: String) -> UUID {
+        let digest = Array(SHA256.hash(data: Data(text.utf8)))
+        var bytes = Array(digest.prefix(16))
+        bytes[6] = (bytes[6] & 0x0F) | 0x50
+        bytes[8] = (bytes[8] & 0x3F) | 0x80
+        return UUID(uuid: (bytes[0], bytes[1], bytes[2], bytes[3], bytes[4], bytes[5], bytes[6], bytes[7],
+                           bytes[8], bytes[9], bytes[10], bytes[11], bytes[12], bytes[13], bytes[14], bytes[15]))
+    }
+
+    private static func hex(_ color: CGColor?) -> String {
+        guard let rgb = color?.converted(to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil),
+              let c = rgb.components, c.count >= 3 else { return ListColor.teal.rawValue }
+        func byte(_ v: CGFloat) -> Int { Int((max(0, min(1, v)) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(c[0]), byte(c[1]), byte(c[2]))
+    }
+
+    private static func sourceName(_ source: EKSource) -> String {
+        switch source.sourceType {
+        case .calDAV where source.title.localizedCaseInsensitiveContains("icloud"): return "iCloud"
+        case .calDAV, .exchange: return source.title
+        case .local: return "On this iPhone"
+        case .subscribed: return "Subscribed"
+        case .birthdays: return "Birthdays"
+        default: return source.title
+        }
+    }
+
+    private static var extrasURL: URL {
+        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir.appendingPathComponent("calendar-extras.json")
+    }
+
+    private func loadExtras() {
+        if let data = try? Data(contentsOf: Self.extrasURL),
+           let decoded = try? JSONDecoder().decode([String: Extras].self, from: data) {
+            extras = decoded
+        }
+    }
+
+    private func saveExtras() {
+        if let data = try? JSONEncoder().encode(extras) { try? data.write(to: Self.extrasURL, options: .atomic) }
     }
 }
 

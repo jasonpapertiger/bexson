@@ -595,3 +595,37 @@ extension CalendarEvent {
                              notes: "", forIDs: [], driverID: nil, alertMinutes: 30)
     }
 }
+
+// MARK: - Calendar access
+
+/// Shown when the iPhone's calendars can't be read (access was declined).
+struct CalendarAccessCard: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Calendar access is off")
+                .font(.geist(16, .medium, relativeTo: .body))
+                .foregroundStyle(Color.bxInk)
+            Text("Turn on Full Access to show your iPhone's calendars here, including Google or work calendars added in iOS Settings.")
+                .font(.geist(14, relativeTo: .footnote))
+                .foregroundStyle(Color.bxMuted)
+            Button {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            } label: {
+                Text("Open Settings")
+                    .font(.geist(15, .medium, relativeTo: .subheadline))
+                    .foregroundStyle(Color.bxOnAccent)
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 40)
+                    .background(Color.bxAccent, in: Capsule())
+            }
+            .buttonStyle(PressableStyle())
+            .padding(.top, 4)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.bxSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .bxPill(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+    }
+}
