@@ -16,7 +16,12 @@ struct UpcomingView: View {
         let store = CalendarStore.shared
         VStack(spacing: 0) {
             TopBar(onBack: { router.back() }) {
-                PlusButton(label: "Add a to-do or event") { addsItem = true }
+                PlusButton(label: "Add a to-do or event") {
+                    Task {
+                        _ = await model.defaultList()
+                        addsItem = true
+                    }
+                }
             }
 
             ScrollView {

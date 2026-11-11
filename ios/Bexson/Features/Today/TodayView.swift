@@ -16,8 +16,10 @@ struct TodayView: View {
     var body: some View {
         VStack(spacing: 0) {
             TopBar(onBack: { router.back() }) {
-                if let list = model.lists.first {
-                    PlusButton(label: "New to-do") { newTodo = newDraft(in: list) }
+                PlusButton(label: "New to-do") {
+                    Task {
+                        if let list = await model.defaultList() { newTodo = newDraft(in: list) }
+                    }
                 }
             }
 

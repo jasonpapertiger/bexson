@@ -217,4 +217,10 @@ extension AppModel {
             }
         }
     }
+
+    /// The list new to-dos go into: the first list, or a shared "Family" list made on first use.
+    func defaultList() async -> TodoList? {
+        if let first = lists.first { return first }
+        return await createList(name: "Family", color: .teal, shared: true)
+    }
 }

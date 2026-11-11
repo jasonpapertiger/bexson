@@ -71,13 +71,14 @@ struct SidebarView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     AddMenuItem(icon: "checkmark.circle", title: "New to-do",
-                                detail: "Add a to-do to \(model.lists.first?.name ?? "a list").") {
+                                detail: "Add a to-do to \(model.lists.first?.name ?? "Family").") {
                         closeAddMenu()
-                        guard let list = model.lists.first else { return }
-                        router.newTodoInList = list.id
-                        router.go(.list(list.id))
+                        Task {
+                            guard let list = await model.defaultList() else { return }
+                            router.newTodoInList = list.id
+                            router.go(.list(list.id))
+                        }
                     }
-                    .disabled(model.lists.isEmpty)
                     AddMenuItem(icon: "list.bullet", title: "New list",
                                 detail: "Group to-dos for something like Groceries or School.") {
                         closeAddMenu()
